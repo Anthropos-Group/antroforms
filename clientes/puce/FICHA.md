@@ -130,6 +130,18 @@ clave; carta del Decanato y consentimiento antes de iniciar (CI1); hasta 3 recor
 5. Muestra en el objeto `person` de Twenty (contacto de la empresa), no en `company`:
    reutiliza toda la integración existente.
 
+## Enlace para el encuestado (encuesta autoadministrada)
+
+Para quien no tiene tiempo en la llamada: en la empresa abierta, el encuestador pulsa
+**«Compartir enlace»** → se genera un enlace único (vence en 30 días) y la gestión queda como
+**ENLACE_ENVIADO** (también en Twenty y en su kanban). Se comparte por WhatsApp (al número de
+la empresa), correo, SMS o copiando el mensaje. El encuestado abre `/e/<token>` sin contraseña:
+lee el consentimiento (texto `CONSENTIMIENTO` en el cuestionario, **por validar con la PMO**),
+llena la encuesta sin las pantallas del encuestador y su avance se guarda solo en el servidor
+(puede seguir otro día). Al enviarla queda **COMPLETA, canal ENLACE, a nombre del encuestador**
+que compartió el enlace; el enlace se cierra. «No acepto» la registra como RECHAZO.
+Código: `lib/enlaces.js`, `app/e/[token]`, `components/CompartirEnlace.js`, migración 0017.
+
 ## Revisión del instrumento (GMRG) — 28/11/2026
 
 El revisor de la PUCE validó estructura, secuencia, contenido y escalas de los 4 módulos. Atendido:

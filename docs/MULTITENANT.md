@@ -150,6 +150,14 @@ de la última gestión a campos de Twenty en el mismo PATCH del estado (otro con
 cita, encuestado). Solo escribe valores con contenido; los campos deben existir en
 Twenty antes de desplegar (`scripts/twenty-esquema.js`).
 
+`enlaceAutoadministrado` (PUCE): botón «Compartir enlace» en la pantalla del encuestador y
+página pública `/e/<token>` donde el encuestado llena la encuesta por su cuenta (borrador en
+la tabla `enlaces`, por código de pregunta). Al enviarla se registra con
+`lib/registrar-encuesta.js`, igual que una encuesta del encuestador, a su nombre. Textos para
+el encuestado en la pregunta: `config.texto_encuestado`, `ayuda_encuestado`,
+`speech_encuestado`, `etiqueta_encuestado` (opciones) y `solo_encuestador` (se oculta).
+Sin esa opción, nada cambia: la tabla queda vacía y el botón no aparece.
+
 ## Pendiente para 23 de Julio
 
 - Datos que el instrumento deja en blanco: teléfono de verificación y correo del

@@ -34,6 +34,7 @@ module.exports = {
       tipo_empresa: "tipoEmpresa",
       telefono2: "telefono2",
       correo: "correoContacto",
+      whatsapp: "whatsapp",
       ciudad: "ciudad",
       sector: "sector",
       prioridad: "prioridad",
@@ -60,6 +61,8 @@ module.exports = {
     // orden se le ofrecen al encuestador).
     estadosCierre: {
       primera_llamada: "PRIMERA_LLAMADA",
+      // Lo registra el botón «Compartir enlace» (no aparece en la lista de cierres).
+      enlace_enviado: "ENLACE_ENVIADO",
       correo_enviado: "CORREO_ENVIADO",
       esperando_correo: "ESPERANDO_CORREO",
       whatsapp_enviado: "WHATSAPP_ENVIADO",
@@ -124,6 +127,7 @@ module.exports = {
         ["CORREO_ENVIADO", "Correo enviado", "turquoise"],
         ["ESPERANDO_CORREO", "Esperando respuesta de correo", "turquoise"],
         ["WHATSAPP_ENVIADO", "WhatsApp enviado", "green"],
+        ["ENLACE_ENVIADO", "Enlace enviado (lo llena el encuestado)", "purple"],
         ["CITA", "Cita agendada", "blue"],
         ["PARCIAL", "Parcial", "yellow"],
         ["NO_CONTACTO", "No contacto", "orange"],
@@ -160,6 +164,17 @@ module.exports = {
   // Una gestión cerrada sin terminar (parcial, cita, correo enviado…) se retoma donde
   // quedó al volver a abrir la empresa (otro día u otro dispositivo).
   retomarParciales: true,
+  // Enlace para que el encuestado llene la encuesta por su cuenta (lib/enlaces.js):
+  // botón «Compartir enlace» en la pantalla del encuestador y página pública /e/<token>.
+  enlaceAutoadministrado: {
+    diasVigencia: 30,
+    // Mensaje que se comparte por WhatsApp, correo o SMS ({{ENLACE}}, {{EMPRESA}}).
+    asunto: "Invitación PUCE – Estudio sobre empresas manufactureras de Pichincha",
+    mensaje:
+      "Estimado/a: le saluda STRATTOS, empresa contratada por la Pontificia Universidad Católica del Ecuador (PUCE) para el estudio «Capacidades organizacionales para la transformación competitiva de la industria manufacturera». Le compartimos el enlace para responder la encuesta cuando le resulte conveniente (toma entre 45 y 60 minutos; su avance se guarda y puede continuar después con el mismo enlace): {{ENLACE}} · Para verificar el estudio: iarueda@puce.edu.ec. ¡Muchas gracias!",
+    // Respuestas que pone el sistema al enviarla por enlace (no se le muestran).
+    respuestasFijas: { CANAL: "ENLACE", GESTION: "RESPONDE" },
+  },
   metaPorGrupo: false,
 
   // 0002 carga el cuestionario de EDIMCA: aquí el cuestionario es otro.

@@ -24,6 +24,17 @@
 //   notas para el encuestador.
 
 const NS_NR = ["NS", "NR"];
+
+// Consentimiento que lee el encuestado cuando llena la encuesta por enlace. Resume la
+// información del guion de contacto de Strattos y del protocolo; la PMO debe validarlo
+// (o reemplazarlo por el texto oficial del consentimiento aprobado por el CEISH-PUCE).
+const CONSENTIMIENTO = [
+  "Le invitamos a participar en el proyecto de investigación «Capacidades organizacionales para la transformación competitiva de la industria manufacturera», de la Pontificia Universidad Católica del Ecuador (PUCE), aprobado por su Comité de Ética de la Investigación en Seres Humanos. STRATTOS apoya el levantamiento de la información.",
+  "La encuesta trata sobre liderazgo, cultura de planta, innovación de procesos y cadena de suministro, y está dirigida al gerente de producción o a un informante clave de la empresa. Toma aproximadamente entre 45 y 60 minutos; puede responderla en varios momentos.",
+  "Su participación es voluntaria: puede no responder cualquier pregunta, interrumpir la encuesta o retirar su consentimiento sin ninguna consecuencia. No es una auditoría ni una evaluación de su empresa, y no recibirá compensación.",
+  "La información es confidencial: se maneja mediante códigos, con acceso restringido al personal autorizado, y los resultados se presentan de forma agregada, sin identificar a personas ni empresas.",
+  "Para verificar el estudio o hacer consultas puede comunicarse con el investigador principal de la PUCE: iarueda@puce.edu.ec · 593998373257.",
+].join("\n\n");
 const op = (valor, etiqueta, extra = {}) => ({ valor, etiqueta, ...extra });
 const dos = (n) => String(n).padStart(2, "0");
 
@@ -55,8 +66,10 @@ function abierta(codigo, bloque, texto) {
 
 // Pantalla sin respuesta: `speech` es lo que el encuestador lee en voz alta
 // (recuadro «Léalo al encuestado»); `nota` es solo para el encuestador (no se lee).
-function pantalla(codigo, bloque, titulo, { speech, nota } = {}) {
-  return { codigo, bloque, tipo: "informativa", texto: titulo, ayuda: nota, config: { speech, nota: true } };
+// `speech_encuestado`: lo que lee el encuestado cuando llena la encuesta por enlace
+// (sin encuestador); las notas no se le muestran.
+function pantalla(codigo, bloque, titulo, { speech, nota, speech_encuestado } = {}) {
+  return { codigo, bloque, tipo: "informativa", texto: titulo, ayuda: nota, config: { speech, nota: true, ...(speech_encuestado ? { speech_encuestado } : {}) } };
 }
 
 // Participación de cada departamento al responder el módulo: 0 = sin información
@@ -478,7 +491,16 @@ const cuestionario = {
       codigo: "CANAL", bloque: "Contacto", tipo: "opcion_unica",
       texto: "¿Por qué canal se está contactando a la empresa?",
       ayuda: "Lo registra el encuestador antes de empezar. Si en otra gestión se cambia de canal, actualícelo.",
-      config: { opciones: [op("LLAMADA", "Llamada"), op("WHATSAPP", "WhatsApp"), op("CORREO", "Correo")] },
+      config: {
+        opciones: [
+          op("LLAMADA", "Llamada"),
+          op("WHATSAPP", "WhatsApp"),
+          op("CORREO", "Correo"),
+          // Lo asigna el sistema cuando la encuesta se llena por enlace; el encuestador no lo ve.
+          op("ENLACE", "Enlace (la llenó el encuestado por su cuenta)", { solo_si: { pregunta: "CANAL", op: "=", valor: "ENLACE" } }),
+        ],
+        solo_encuestador: true,
+      },
     },
 
     // --- Gestión del contacto (proceso de la PMO), antes de iniciar ---------------
@@ -487,6 +509,7 @@ const cuestionario = {
     {
       codigo: "GESTION", bloque: "Gestión", tipo: "opcion_unica",
       texto: "REGISTRO DEL ENCUESTADOR (no se lee): ¿qué pasó en este contacto?",
+      // En la encuesta por enlace se responde sola: «RESPONDE» (enlaceAutoadministrado.respuestasFijas).
       ayuda:
         "Marque lo que ocurrió y continúe. Si no contestan, el número está errado o no quieren participar, use «Cerrar la llamada sin terminar» al final de la pantalla.",
       config: {
@@ -537,7 +560,16 @@ const cuestionario = {
       codigo: "CI1", bloque: "Contacto", tipo: "opcion_unica",
       texto: "¿El informante recibió la carta de la PUCE y el consentimiento informado, y acepta participar?",
       ayuda: "Antes de iniciar: verifique que la empresa es manufacturera (mediana o grande, Pichincha) y que habla con el gerente de producción u otro informante clave; envíe la carta del Decanato y presente el consentimiento informado. No sugiera respuestas ni ofrezca beneficios. Si no acepta, la encuesta termina como RECHAZO y no se vuelve a contactar. Si pide responder en otro momento, cierre como «Cita».",
-      config: { opciones: [op("SI", "Sí, recibió el consentimiento y acepta"), op("NO", "No acepta → agradecer y terminar")], resultado: "rechazo" },
+      config: {
+        opciones: [
+          op("SI", "Sí, recibió el consentimiento y acepta", { etiqueta_encuestado: "Sí, he leído la información y acepto participar" }),
+          op("NO", "No acepta → agradecer y terminar", { etiqueta_encuestado: "No acepto participar" }),
+        ],
+        resultado: "rechazo",
+        // Encuesta por enlace: el encuestado lee el consentimiento y decide.
+        texto_encuestado: "Consentimiento informado",
+        ayuda_encuestado: CONSENTIMIENTO,
+      },
       termina_si: { pregunta: "CI1", op: "=", valor: "NO" },
     },
     // --- Datos del encuestado (una sola persona responde toda la encuesta) --------
@@ -545,20 +577,26 @@ const cuestionario = {
       codigo: "ENC_NOMBRE", bloque: "Encuestado", tipo: "texto_abierto",
       texto: "Nombre del encuestado",
       ayuda: "Una sola persona de la empresa responde toda la encuesta.",
-      config: { exportar: false },
+      config: {
+        exportar: false,
+        texto_encuestado: "Su nombre",
+        ayuda_encuestado: "Sus datos de contacto se usan solo para coordinar el estudio y no forman parte de los resultados.",
+      },
     },
     {
       codigo: "ENC_CARGO", bloque: "Encuestado", tipo: "texto_abierto",
       texto: "Cargo del encuestado",
+      config: { texto_encuestado: "Su cargo en la empresa" },
     },
     {
       codigo: "ENC_TELEFONO", bloque: "Encuestado", tipo: "texto_abierto",
       texto: "Número de contacto del encuestado",
-      config: { ...ABIERTA, exportar: false },
+      config: { ...ABIERTA, exportar: false, texto_encuestado: "Un número de contacto (opcional)" },
     },
     pantalla("IND_GENERAL", "Encuestado", "Cómo responder", {
       speech: "A continuación le leeré una serie de afirmaciones. Para cada una, indíqueme un número del 1 al 7, donde 1 es el valor más bajo y 7 el más alto; en cada grupo le diré qué significan los extremos. Si alguna no la sabe o prefiere no responderla, solo dígamelo. Le pedimos responder con total sinceridad: no hay respuestas correctas ni incorrectas.",
       nota: "En cada tabla lea el enunciado y los extremos de la escala (están arriba de las afirmaciones). «No sabe» y «Prefiere no responder» se marcan con NS y NR. Las preguntas abiertas se pueden dejar en blanco. Puede cerrar la gestión en cualquier momento: al volver a abrir la empresa, la encuesta sigue donde quedó.",
+      speech_encuestado: "A continuación encontrará una serie de afirmaciones. Para cada una, elija un número del 1 al 7, donde 1 es el valor más bajo y 7 el más alto; arriba de cada grupo se indica qué significan los extremos. Si alguna no la sabe o prefiere no responderla, use NS (No sabe) o NR (Prefiere no responder). Las preguntas abiertas son opcionales. Responda con total sinceridad: no hay respuestas correctas ni incorrectas. Su avance se guarda solo: puede cerrar esta página y continuar después con el mismo enlace.",
     }),
     ...seccion6,
     ...seccion5,
