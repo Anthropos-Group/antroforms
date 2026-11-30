@@ -140,6 +140,8 @@ module.exports = {
   // Columnas del listado en la exportación a Excel (después del grupo: tipo de empresa).
   exportacion: {
     codigo: "CODIGO_EMPRESA",
+    // Diccionario legible: una fila por columna, con enunciado completo y valores.
+    diccionario: "por_columna",
     datos: [
       { header: "RAZON_SOCIAL", dato: "razon_social" },
       { header: "RUC", dato: "ruc" },
