@@ -264,6 +264,15 @@ export default function ReportesPage() {
             <button className="btn btn-primary" onClick={descargarExcel} disabled={descargando || !!errorRango}>
               {descargando ? "Generando Excel…" : "Descargar Excel"}
             </button>
+            {tenant.consentimiento && (
+              <a
+                className="btn"
+                href="/api/consentimientos/export"
+                title="Registro de consentimientos firmados (nombre, cédula, IP, ubicación, fecha) para el comité de ética"
+              >
+                Consentimientos firmados (Excel)
+              </a>
+            )}
             {!tenant.gestionMensual && (
               <a
                 className="btn"

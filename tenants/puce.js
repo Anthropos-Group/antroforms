@@ -116,6 +116,7 @@ module.exports = {
     { name: "encuestadoNombre", label: "Encuestado: nombre", type: "TEXT", icon: "IconUserCheck" },
     { name: "encuestadoCargo", label: "Encuestado: cargo", type: "TEXT", icon: "IconId" },
     { name: "encuestadoTelefono", label: "Encuestado: teléfono", type: "TEXT", icon: "IconPhone" },
+    { name: "consentimiento", label: "Consentimiento firmado", type: "TEXT", icon: "IconSignature" },
     { name: "intentosContacto", label: "Intentos de contacto", type: "NUMBER", icon: "IconPhoneCall" },
     {
       name: "estadoGestion", label: "Estado de gestión", type: "SELECT", icon: "IconProgressCheck",
@@ -164,6 +165,29 @@ module.exports = {
   // Una gestión cerrada sin terminar (parcial, cita, correo enviado…) se retoma donde
   // quedó al volver a abrir la empresa (otro día u otro dispositivo).
   retomarParciales: true,
+  // Consentimiento informado firmado con cédula (requisito del comité de ética de la
+  // PUCE, lib/consentimientos.js): enlace /c/<token> que el encuestador envía desde la
+  // pregunta de consentimiento, y primer paso obligatorio de la encuesta por enlace.
+  // Si cambia el texto, sube `version`: cada firma guarda la versión y la huella del
+  // texto que leyó.
+  consentimientoFirmado: {
+    version: "2026-12-01",
+    diasVigencia: 15,
+    pregunta: "CI1",
+    // El nombre con el que firma pasa a la pregunta del nombre del encuestado.
+    preguntaNombre: "ENC_NOMBRE",
+    campoTwenty: "consentimiento",
+    titulo: "Consentimiento informado",
+    texto: [
+      "INFORMACIÓN DEL ESTUDIO",
+      "Le invitamos a participar en el proyecto de investigación «Capacidades organizacionales para la transformación competitiva de la industria manufacturera», de la Pontificia Universidad Católica del Ecuador (PUCE), aprobado por su Comité de Ética de la Investigación en Seres Humanos. STRATTOS apoya el levantamiento de la información.",
+      "La encuesta trata sobre liderazgo, cultura de planta, innovación de procesos y cadena de suministro, y está dirigida al gerente de producción o a un informante clave de la empresa. Toma aproximadamente entre 45 y 60 minutos y puede responderse en varios momentos.",
+      "La información es confidencial: se maneja mediante códigos, con acceso restringido al personal autorizado, y los resultados se presentan de forma agregada, sin identificar a personas ni empresas. Para verificar el estudio o hacer consultas: investigador principal de la PUCE, iarueda@puce.edu.ec · 593998373257.",
+      "DECLARATORIA DE CONSENTIMIENTO INFORMADO",
+      "Yo, declaro que he leído o se me ha leído este documento de consentimiento informado. He recibido información clara sobre el propósito del estudio, los procedimientos, los riesgos mínimos, los beneficios esperados, la confidencialidad de los datos y mis derechos como participante. He podido realizar preguntas y estas han sido respondidas de manera satisfactoria. Comprendo que mi participación es voluntaria y que puedo retirarme en cualquier momento, sin que esto me cause sanciones, perjuicios o consecuencias laborales, académicas o institucionales. Al firmar este documento, no renuncio a ninguno de los derechos que me corresponden por ley. Acepto participar voluntariamente en la investigación titulada “Capacidades organizacionales para la transformación competitiva de la industria manufacturera”. Se me entregará una copia de este documento una vez firmado por las partes.",
+    ].join("\n\n"),
+  },
+
   // Enlace para que el encuestado llene la encuesta por su cuenta (lib/enlaces.js):
   // botón «Compartir enlace» en la pantalla del encuestador y página pública /e/<token>.
   enlaceAutoadministrado: {

@@ -24,6 +24,17 @@ const nextConfig = {
         source: "/api/:path*",
         headers: [{ key: "Cache-Control", value: "no-store" }],
       },
+      // Firma del consentimiento y encuesta por enlace: la ubicación del dispositivo se
+      // pide (con permiso del encuestado) como evidencia para el comité de ética. En el
+      // resto de la app sigue bloqueada. Al coincidir la misma cabecera, gana la última.
+      {
+        source: "/c/:path*",
+        headers: [{ key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" }],
+      },
+      {
+        source: "/e/:path*",
+        headers: [{ key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" }],
+      },
     ];
   },
 };
