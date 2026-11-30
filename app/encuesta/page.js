@@ -17,6 +17,7 @@ import {
   preguntasFueraDeRuta,
 } from "../../lib/encuesta-logica";
 import PreguntaCampos, { TIPOS_CON_CAMPOS, TablaEscala, BotonesEspeciales } from "../../components/PreguntaCampos";
+import CompartirEnlace from "../../components/CompartirEnlace";
 import { useTenant } from "../../components/TenantProvider";
 
 // Resultados con los que se puede cerrar una llamada sin terminar la encuesta.
@@ -33,6 +34,7 @@ const ETIQUETAS_CIERRE = {
   correo_enviado: "Correo enviado",
   esperando_correo: "Esperando respuesta de correo",
   whatsapp_enviado: "WhatsApp enviado",
+  enlace_enviado: "Enlace enviado (lo llena el encuestado)",
 };
 
 function armarGuion(texto, valores) {
@@ -506,7 +508,7 @@ export default function EncuestaPage() {
         return reconciliarAutoRespuestas(preguntas, c, { ...previas, ...propias });
       });
       const primera = preguntas.findIndex(
-        (p) => !(p.id in previas) && !p.mostrar_si && p.tipo !== "informativa" && !Array.isArray(p.config?.calculo)
+        (p) => !(p.id in previas) && !p.mostrar_si && !p.config?.opcional && p.tipo !== "informativa" && !Array.isArray(p.config?.calculo)
       );
       // Si la sección empieza con una indicación (S5, S4…), se retoma desde ella.
       let desde = primera;
@@ -981,7 +983,16 @@ export default function EncuestaPage() {
               )}
             </div>
             )}
-            <div style={{ marginLeft: "auto" }}>
+            <div style={{ marginLeft: "auto", display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {tenant.enlace && (
+                <CompartirEnlace
+                  tenant={tenant}
+                  cliente={cliente}
+                  encuestadorId={encuestadorId}
+                  cuestionarioId={cuestionario.id}
+                  respuestas={respuestas}
+                />
+              )}
               <button
                 className="btn"
                 style={{ fontSize: 12, padding: "4px 10px" }}
@@ -1400,7 +1411,7 @@ export default function EncuestaPage() {
                       <span style={{ fontSize: 13, color: "#475569", fontWeight: 600 }}>Cerrar la llamada sin terminar:</span>
                       <select value={cierreElegido} onChange={(e) => setCierreElegido(e.target.value)} style={{ padding: "6px 8px" }}>
                         <option value="">Elegir resultado…</option>
-                        {tenant.cierres.map((c) => (
+                        {tenant.cierres.filter((c) => c !== "enlace_enviado").map((c) => (
                           <option key={c} value={c}>{ETIQUETAS_CIERRE[c] || c}</option>
                         ))}
                       </select>

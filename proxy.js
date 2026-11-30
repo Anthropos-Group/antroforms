@@ -34,6 +34,9 @@ const RULES = [
   { prefix: "/api/cuestionarios/activo", methods: ["PATCH"], auth: "admin" },
   { prefix: "/api/cuestionarios/activo", methods: ["GET"], auth: "any" },
   { prefix: "/api/monitoreo", methods: "all", auth: "any" },
+  // Enlace para el encuestado: lo crea un encuestador. La página pública (/e/…,
+  // /api/e/…) no pasa por aquí: su llave es el token del enlace.
+  { prefix: "/api/enlaces", methods: "all", auth: "any" },
 ];
 
 function reglaAplicable(pathname, method) {
@@ -152,5 +155,6 @@ export const config = {
     "/api/clientes/:path*",
     "/api/cuestionarios/:path*",
     "/api/monitoreo/:path*",
+    "/api/enlaces/:path*",
   ],
 };

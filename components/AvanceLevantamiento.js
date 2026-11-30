@@ -19,6 +19,7 @@ const ETIQUETA_RESULTADO = {
   correo_enviado: "Correo enviado",
   esperando_correo: "Esperando correo",
   whatsapp_enviado: "WhatsApp enviado",
+  enlace_enviado: "Enlace enviado",
   cortada: "Cortada",
 };
 
