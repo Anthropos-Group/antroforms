@@ -1204,3 +1204,10 @@ textarea {
 .modal-caja { background: #fff; border-radius: 12px; width: 100%; max-width: 560px; padding: 20px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25); }
 .compartir-botones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .compartir-botones .btn { text-decoration: none; font-size: 13px; }
+
+/* Consentimiento firmado (components/FirmaConsentimiento.js). */
+.consentimiento-texto { white-space: pre-line; font-size: 14px; line-height: 1.6; color: #1e293b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 16px; max-height: 420px; overflow-y: auto; }
+.comprobante-tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
+.comprobante-tabla th, .comprobante-tabla td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+.comprobante-tabla th { width: 40%; color: #475569; font-weight: 600; }
+@media print { .no-imprimir { display: none !important; } .card { box-shadow: none; border: none; } }

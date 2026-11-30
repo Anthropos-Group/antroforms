@@ -20,6 +20,7 @@ import {
   siguientePantalla,
 } from "../../../lib/encuesta-logica";
 import PreguntaCampos, { TablaEscala, BotonesEspeciales } from "../../../components/PreguntaCampos";
+import FirmaConsentimiento, { Comprobante } from "../../../components/FirmaConsentimiento";
 import { useTenant } from "../../../components/TenantProvider";
 
 // La pregunta como la ve el encuestado.
@@ -51,6 +52,9 @@ export default function EncuestaPorEnlace({ params }) {
   const [guardado, setGuardado] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [final, setFinal] = useState(null);
+  // Consentimiento firmado (clientes con consentimientoFirmado): primer paso obligatorio.
+  const [comprobante, setComprobante] = useState(null);
+  const [verComprobante, setVerComprobante] = useState(false);
   const listo = useRef(false);
 
   useEffect(() => {
@@ -78,7 +82,9 @@ export default function EncuestaPorEnlace({ params }) {
   const fijas = datos?.fijas || {};
   const fuera = useMemo(() => preguntasFueraDeRuta(preguntas, respuestas, {}), [preguntas, respuestas]);
   const auto = useMemo(() => evaluarAutoRespuestas(preguntas, {}, respuestas), [preguntas, respuestas]);
-  const oculta = (p) => fuera.has(p.id) || Array.isArray(p.config?.calculo) || p.config?.solo_encuestador || p.id in fijas;
+  // La pregunta de consentimiento se responde con la firma, no en el cuestionario.
+  const ciFirma = datos?.consentimiento ? tenant.consentimiento?.pregunta : null;
+  const oculta = (p) => fuera.has(p.id) || Array.isArray(p.config?.calculo) || p.config?.solo_encuestador || p.id in fijas || (ciFirma && p.codigo === ciFirma);
   const falta = (p) => !oculta(p) && p.tipo !== "informativa" && auto[p.id] !== NA && !respuestaCompleta(p, respuestas[p.id], {});
   const corte = useMemo(() => evaluarCortePrematuro(preguntas, respuestas, {}), [preguntas, respuestas]);
 
@@ -142,12 +148,29 @@ export default function EncuestaPorEnlace({ params }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  async function enviar() {
-    if (pantalla.some(falta)) {
+  // Firmado el consentimiento: su respuesta pasa a la pregunta de consentimiento. Si no
+  // autoriza, la encuesta se envía ya (queda como rechazo).
+  function alFirmar(c) {
+    setComprobante(c);
+    setDatos((d) => ({ ...d, consentimiento: { ...d.consentimiento, firmado: c } }));
+    const ci = preguntas.find((p) => p.codigo === ciFirma);
+    const nom = preguntas.find((p) => p.codigo === tenant.consentimiento?.preguntaNombre);
+    const conFirma = { ...respuestas };
+    if (ci) conFirma[ci.id] = c.decision === "AUTORIZA" ? "SI" : "NO";
+    if (nom && c.nombre) conFirma[nom.id] = c.nombre; // quien firma es quien responde
+    const nuevas = reconciliarAutoRespuestas(preguntas, {}, conFirma);
+    setRespuestas(nuevas);
+    if (c.decision === "AUTORIZA") setVerComprobante(true);
+    else enviar(nuevas);
+  }
+
+  async function enviar(conRespuestas) {
+    const resp = conRespuestas || respuestas;
+    if (!conRespuestas && pantalla.some(falta)) {
       setAviso("Responda todas las preguntas de esta pantalla antes de enviar.");
       return;
     }
-    const envio = prepararEnvio(preguntas, respuestas, {});
+    const envio = prepararEnvio(preguntas, resp, {});
     if (!envio.valido) {
       const err = envio.errores[0];
       setIndice(rangoGrupo(preguntas, err.indice).inicio);
@@ -156,7 +179,7 @@ export default function EncuestaPorEnlace({ params }) {
     }
     setEnviando(true);
     try {
-      const res = await fetch(`/api/e/${token}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ respuestas }) });
+      const res = await fetch(`/api/e/${token}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ respuestas: resp }) });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(d.mensaje || d.error || "No se pudo enviar.");
       try {
@@ -192,6 +215,11 @@ export default function EncuestaPorEnlace({ params }) {
         <p style={{ color: "#475569" }}>
           {final === "completa" ? datos?.cuestionario.cierre || "Muchas gracias por su tiempo y su colaboración." : "Registramos que no desea participar. Gracias por su tiempo."}
         </p>
+        {comprobante && final === "rechazo" && (
+          <div style={{ textAlign: "left", marginTop: 16 }}>
+            <Comprobante comprobante={comprobante} titulo={datos?.consentimiento?.titulo} />
+          </div>
+        )}
       </div>
     );
 
@@ -206,6 +234,29 @@ export default function EncuestaPorEnlace({ params }) {
         {progreso > 0 && <p style={{ color: "#475569" }}>Lleva un {progreso}% respondido.</p>}
         <button type="button" className="btn btn-primary" onClick={() => setInicio(false)}>
           {progreso > 0 ? "Continuar" : "Comenzar"}
+        </button>
+      </div>
+    );
+
+  if (datos.consentimiento && !datos.consentimiento.firmado)
+    return marco(
+      <div className="card pad">
+        <FirmaConsentimiento
+          titulo={datos.consentimiento.titulo}
+          texto={datos.consentimiento.texto}
+          empresa={datos.empresa}
+          endpoint={`/api/e/${token}/consentimiento`}
+          alFirmar={alFirmar}
+        />
+      </div>
+    );
+
+  if (verComprobante && comprobante)
+    return marco(
+      <div className="card pad">
+        <Comprobante comprobante={comprobante} titulo={datos.consentimiento?.titulo} />
+        <button type="button" className="btn btn-primary no-imprimir" style={{ marginTop: 12 }} onClick={() => setVerComprobante(false)}>
+          Continuar con la encuesta ▶
         </button>
       </div>
     );
@@ -253,7 +304,7 @@ export default function EncuestaPorEnlace({ params }) {
           ◀ Anterior
         </button>
         {ultima || corte.cortada ? (
-          <button type="button" className="btn btn-primary" style={{ marginLeft: "auto" }} disabled={enviando} onClick={enviar}>
+          <button type="button" className="btn btn-primary" style={{ marginLeft: "auto" }} disabled={enviando} onClick={() => enviar()}>
             {enviando ? "Enviando…" : "Enviar encuesta ✓"}
           </button>
         ) : (

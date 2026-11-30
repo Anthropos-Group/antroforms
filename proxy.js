@@ -37,6 +37,10 @@ const RULES = [
   // Enlace para el encuestado: lo crea un encuestador. La página pública (/e/…,
   // /api/e/…) no pasa por aquí: su llave es el token del enlace.
   { prefix: "/api/enlaces", methods: "all", auth: "any" },
+  // Consentimiento firmado: el registro completo (con cédulas) solo para administradores;
+  // la firma pública (/c/…, /api/c/…) no pasa por aquí.
+  { prefix: "/api/consentimientos/export", methods: "all", auth: "admin" },
+  { prefix: "/api/consentimientos", methods: "all", auth: "any" },
 ];
 
 function reglaAplicable(pathname, method) {
@@ -156,5 +160,6 @@ export const config = {
     "/api/cuestionarios/:path*",
     "/api/monitoreo/:path*",
     "/api/enlaces/:path*",
+    "/api/consentimientos/:path*",
   ],
 };

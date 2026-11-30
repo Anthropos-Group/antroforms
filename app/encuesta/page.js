@@ -12,12 +12,14 @@ import {
   prepararEnvio,
   textoConDatos,
   preguntaParaMostrar,
+  prellenarRespuestas,
   rangoGrupo,
   siguientePantalla,
   preguntasFueraDeRuta,
 } from "../../lib/encuesta-logica";
 import PreguntaCampos, { TIPOS_CON_CAMPOS, TablaEscala, BotonesEspeciales } from "../../components/PreguntaCampos";
 import CompartirEnlace from "../../components/CompartirEnlace";
+import ConsentimientoPanel from "../../components/ConsentimientoPanel";
 import { useTenant } from "../../components/TenantProvider";
 
 // Resultados con los que se puede cerrar una llamada sin terminar la encuesta.
@@ -469,7 +471,9 @@ export default function EncuestaPage() {
     if (c.meta_alcanzada) return;
     setCliente(c);
     refrescarCliente(c.id_twenty);
-    const iniciales = reconciliarAutoRespuestas(cuestionario?.preguntas, c, {});
+    // Datos de la base que se proponen como respuesta (p. ej. el representante legal como
+    // nombre del encuestado); el encuestador los confirma o cambia.
+    const iniciales = reconciliarAutoRespuestas(cuestionario?.preguntas, c, prellenarRespuestas(cuestionario?.preguntas, c, {}));
     setRespuestas(iniciales);
     setIndice(0);
     const newDraftId = `draft_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
@@ -1259,6 +1263,19 @@ export default function EncuestaPage() {
                     </div>
                   ) : (
                     <>
+                      {tenant.consentimiento && preguntaActual.codigo === tenant.consentimiento.pregunta && (
+                        <ConsentimientoPanel
+                          cliente={cliente}
+                          encuestadorId={encuestadorId}
+                          valorActual={respuestas[preguntaActual.id]}
+                          alUsarFirma={(v, nombreFirma) => {
+                            actualizarRespuesta(preguntaActual.id, v);
+                            // Quien firma es quien responde: su nombre pasa al nombre del encuestado.
+                            const pn = cuestionario.preguntas.find((p) => p.codigo === tenant.consentimiento.preguntaNombre);
+                            if (pn && nombreFirma) actualizarRespuesta(pn.id, nombreFirma);
+                          }}
+                        />
+                      )}
                       {preguntaActual.tipo === "aceptacion_si_no" && (
                         <div className="choice-row">
                           <button

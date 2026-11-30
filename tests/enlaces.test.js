@@ -63,3 +63,45 @@ test("los demás clientes no tienen enlace", () => {
   assert.equal(tenant("edimca").enlaceAutoadministrado, undefined);
   assert.equal(tenant("coop23dejulio").enlaceAutoadministrado, undefined);
 });
+
+test("nombre del encuestado propuesto con el representante legal (no con empresas)", () => {
+  const { prellenarRespuestas } = require("../lib/encuesta-logica");
+  const enc = preguntas.find((p) => p.codigo === "ENC_NOMBRE");
+  assert.equal(enc.config.prellenar, "representante_legal");
+  const r = (rep, prev = {}) => prellenarRespuestas(preguntas, { datos: { representante_legal: rep } }, prev)[enc.id];
+  assert.equal(r("ROA ECHEVERRÍA JUAN PABLO"), "Roa Echeverría Juan Pablo");
+  assert.equal(r("PRADO MARENCO DOLORES DEL CARMEN"), "Prado Marenco Dolores del Carmen");
+  assert.equal(r("LF MANAGER SERVICE LF-MANAGER S.A."), undefined);
+  assert.equal(r("INVERSIONES XYZ CIA. LTDA."), undefined);
+  assert.equal(r("ROA JUAN", { [enc.id]: "Ana Pérez" }), "Ana Pérez", "no pisa lo escrito");
+});
+
+test("consentimiento firmado: cédula ecuatoriana válida, pasaporte y datos obligatorios", () => {
+  const { cedulaValida, documentoValido, datosFirma } = require("../lib/consentimientos");
+  assert.equal(cedulaValida("1710034065"), true);
+  assert.equal(cedulaValida("1710034066"), false, "dígito verificador");
+  assert.equal(cedulaValida("2510034065"), false, "provincia inexistente");
+  assert.equal(cedulaValida("171003406"), false);
+  assert.equal(documentoValido("PASAPORTE", "AB123456"), true);
+  const meta = { ip: "1.2.3.4", userAgent: "Prueba", red: { "cf-ipcountry": "EC" } };
+  assert.match(datosFirma({ nombre: "Ana", documento: "1710034065", decision: "AUTORIZA" }, meta).error, /nombre/);
+  assert.match(datosFirma({ nombre: "Ana Pérez", documento: "1710034066", decision: "AUTORIZA" }, meta).error, /cédula/);
+  assert.match(datosFirma({ nombre: "Ana Pérez", documento: "1710034065" }, meta).error, /autoriza/);
+  const ok = datosFirma({ nombre: "  Ana   Pérez ", documento: "171-003-4065", decision: "AUTORIZA", ubicacion: { lat: -0.18, lon: -78.47, precision: 30 } }, meta);
+  assert.equal(ok.nombre, "Ana Pérez");
+  assert.equal(ok.numero, "1710034065");
+  assert.deepEqual(ok.ubicacion, { lat: -0.18, lon: -78.47, precision_m: 30 });
+  assert.equal(ok.ip, "1.2.3.4");
+  const sinUbic = datosFirma({ nombre: "Ana Pérez", documento: "1710034065", decision: "NO_AUTORIZA", ubicacion: { motivo: "no permitida" } }, meta);
+  assert.deepEqual(sinUbic.ubicacion, { permitida: false, motivo: "no permitida" });
+});
+
+test("PUCE: consentimiento con la declaratoria oficial, ligado a CI1 y a un campo de Twenty", () => {
+  const c = tenant("puce").consentimientoFirmado;
+  assert.equal(c.pregunta, "CI1");
+  assert.match(c.texto, /Yo, declaro que he leído o se me ha leído este documento de consentimiento informado/);
+  assert.match(c.texto, /Se me entregará una copia de este documento una vez firmado por las partes\./);
+  assert.ok(tenant("puce").esquemaTwenty.some((f) => f.name === c.campoTwenty));
+  assert.equal(tenant("edimca").consentimientoFirmado, undefined);
+  assert.equal(tenant("coop23dejulio").consentimientoFirmado, undefined);
+});

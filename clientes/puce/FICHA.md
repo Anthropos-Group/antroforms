@@ -130,6 +130,27 @@ clave; carta del Decanato y consentimiento antes de iniciar (CI1); hasta 3 recor
 5. Muestra en el objeto `person` de Twenty (contacto de la empresa), no en `company`:
    reutiliza toda la integración existente.
 
+## Consentimiento firmado con cédula (requisito CEISH-PUCE)
+
+Texto: información del estudio + **declaratoria oficial** (Parte II del consentimiento de la PUCE),
+`tenants/puce.js → consentimientoFirmado` (versión `2026-12-01`; si cambia el texto, subir la versión).
+- **Llamada/WhatsApp/correo:** en la pregunta CI1 el encuestador pulsa «Enviar enlace de
+  consentimiento» → `/c/<token>` (vence en 15 días): el encuestado lee, escribe nombre y cédula
+  (validada con dígito verificador; o pasaporte) y elige Autorizo / No autorizo. El panel muestra la
+  firma y con un clic marca CI1 y pasa el nombre al encuestado.
+- **Encuesta por enlace:** la firma es el primer paso obligatorio; CI1 se responde con ella.
+- Evidencia guardada: fecha, decisión, nombre, cédula (cifrada AES-256-GCM), IP, navegador,
+  ubicación del dispositivo (si la permite), datos de red de Cloudflare, versión y huella SHA-256
+  del texto. Comprobante imprimible para el encuestado (su «copia»). En Twenty: campo
+  «Consentimiento firmado».
+- Registro para el comité: Admin → Reportes → «Consentimientos firmados (Excel)» (solo administradores).
+
+## Nombre del encuestado
+
+La base no trae nombre de contacto; el único nombre de persona es REPRESENTANTE_LEGAL. ENC_NOMBRE
+se propone con él (en formato de nombre propio; no si es una empresa) y el encuestador lo confirma o
+cambia. Si el encuestado firmó el consentimiento, se usa el nombre con el que firmó.
+
 ## Enlace para el encuestado (encuesta autoadministrada)
 
 Para quien no tiene tiempo en la llamada: en la empresa abierta, el encuestador pulsa

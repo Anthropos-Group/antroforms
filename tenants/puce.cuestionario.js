@@ -576,9 +576,11 @@ const cuestionario = {
     {
       codigo: "ENC_NOMBRE", bloque: "Encuestado", tipo: "texto_abierto",
       texto: "Nombre del encuestado",
-      ayuda: "Una sola persona de la empresa responde toda la encuesta.",
+      ayuda: "Una sola persona de la empresa responde toda la encuesta. Viene propuesto el representante legal de la base: si responde otra persona (p. ej. el gerente de producción), cámbielo.",
       config: {
         exportar: false,
+        // Se propone el representante legal de la base (editable: si responde otra persona, se cambia).
+        prellenar: "representante_legal",
         texto_encuestado: "Su nombre",
         ayuda_encuestado: "Sus datos de contacto se usan solo para coordinar el estudio y no forman parte de los resultados.",
       },
