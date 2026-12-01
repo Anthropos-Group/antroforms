@@ -7,7 +7,7 @@ import {
   registrarFalloEnVivo,
 } from "../../../../lib/twenty";
 import { filaCache, upsertClientes } from "../../../../lib/clientes";
-import { mesGestionActivo } from "../../../../lib/gestion";
+import { mesesHabilitados, mesHabilitadoDeCliente } from "../../../../lib/gestion";
 import { pdvsConMetaAlcanzada, marcarMetaAlcanzada } from "../../../../lib/meta";
 import { tenant } from "../../../../lib/tenant";
 
@@ -136,11 +136,10 @@ export async function GET(request) {
     const pool = getPool();
     // Solo el mes de gestión activo (ver lib/gestion.js): con un cliente repetido en
     // dos meses, el encuestador solo ve el registro del mes que se está trabajando.
+    // (más los meses reabiertos temporalmente, ver mesesHabilitados).
     const config = tenant();
-    const { nombre: mesActivo, periodo } = config.gestionMensual
-      ? await mesGestionActivo(pool)
-      : { nombre: null, periodo: null };
-    const mesesPermitidos = config.gestionMensual ? [mesActivo] : null;
+    const habilitados = config.gestionMensual ? await mesesHabilitados(pool) : [];
+    const mesesPermitidos = config.gestionMensual ? habilitados.map((m) => m.nombre) : null;
 
     if (q.length < 3) {
       return NextResponse.json({ results: [], mesesPermitidos: mesesPermitidos || [] });
@@ -172,10 +171,18 @@ export async function GET(request) {
 
     // Los clientes de un PDV que ya cumplió la meta del mes se siguen mostrando, pero
     // marcados para que no se encuesten (el guardado también lo rechaza).
-    if (config.metaPorGrupo && periodo) {
+    // La meta se cuenta por el mes de gestión de cada cliente (uno de noviembre se
+    // compara con la meta de noviembre, no con la de diciembre).
+    if (config.metaPorGrupo && habilitados.length) {
       try {
-        const { pdvs } = await pdvsConMetaAlcanzada(periodo, pool);
-        results = marcarMetaAlcanzada(results, pdvs);
+        const porMes = await Promise.all(
+          habilitados.map(async (m) => [m.nombre, (await pdvsConMetaAlcanzada(m.periodo, pool)).pdvs])
+        );
+        const pdvsPorMes = new Map(porMes);
+        results = results.map((r) => {
+          const mes = mesHabilitadoDeCliente(r.mes_gestion, habilitados);
+          return marcarMetaAlcanzada([r], mes ? pdvsPorMes.get(mes.nombre) : new Set())[0];
+        });
       } catch (metaErr) {
         console.error("No se pudo calcular la meta por PDV en la búsqueda:", metaErr);
       }

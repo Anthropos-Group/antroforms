@@ -67,6 +67,19 @@ mes activo nunca es anterior al mes calendario.
   usan solo el mes activo. Los borradores de otro mes se marcan "mes cerrado". Los
   administradores no tienen el límite: el monitoreo del admin permite elegir cualquier
   mes, y Reportes y el Excel tienen todo el histórico.
+- **Reabrir un mes anterior (excepción temporal).** Si hay encuestas de un mes cerrado
+  por completar, la fila `meses_extra` de `configuracion` lo habilita además del activo
+  (buscador, apertura, guardado y monitoreo del encuestador). La meta por PDV se vigila
+  con la del mes de cada cliente. No requiere redeploy y se nota en ≤ 1 minuto:
+
+  ```sql
+  -- reabrir noviembre
+  insert into configuracion (clave, valor, actualizado_en)
+  values ('meses_extra', '{"periodos":["2026-11"]}', now())
+  on conflict (clave) do update set valor = excluded.valor, actualizado_en = now();
+  -- volver a la regla normal (solo el mes activo)
+  delete from configuracion where clave = 'meses_extra';
+  ```
 - El **monitoreo cuenta cada encuesta en el mes de gestión de su cliente**, no en el mes
   de la fecha. Una encuesta a un cliente de OCTUBRE hecha el 30/09 cuenta para octubre.
 

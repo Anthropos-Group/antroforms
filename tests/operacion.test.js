@@ -1,7 +1,13 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { periodoDeMesGestion, relojEcuador } = require("../lib/fecha");
-const { resolverPeriodo, validarConfig, esMesActivo } = require("../lib/gestion");
+const {
+  resolverPeriodo,
+  validarConfig,
+  esMesActivo,
+  validarPeriodosExtra,
+  mesHabilitadoDeCliente,
+} = require("../lib/gestion");
 const { parsearHoras, turnoVigente } = require("../lib/programador");
 
 test("mes activo automático: el mes siguiente se activa al cargarse su base", () => {
@@ -52,6 +58,20 @@ test("configuración del mes de gestión: validación", () => {
   assert.equal(esMesActivo(" octubre ", "OCTUBRE"), true);
   assert.equal(esMesActivo("SEPTIEMBRE", "OCTUBRE"), false);
   assert.equal(esMesActivo(null, "OCTUBRE"), false);
+});
+
+test("meses reabiertos: validación y mes habilitado de un cliente", () => {
+  assert.deepEqual(validarPeriodosExtra({ periodos: ["2026-11", "2026-11", "2026-13", "x", 5] }), ["2026-11"]);
+  assert.deepEqual(validarPeriodosExtra({}), []);
+  assert.deepEqual(validarPeriodosExtra(null), []);
+  const habilitados = [
+    { periodo: "2026-12", nombre: "DICIEMBRE" },
+    { periodo: "2026-11", nombre: "NOVIEMBRE" },
+  ];
+  assert.equal(mesHabilitadoDeCliente(" noviembre ", habilitados).periodo, "2026-11");
+  assert.equal(mesHabilitadoDeCliente("DICIEMBRE", habilitados).periodo, "2026-12");
+  assert.equal(mesHabilitadoDeCliente("OCTUBRE", habilitados), null);
+  assert.equal(mesHabilitadoDeCliente(null, habilitados), null);
 });
 
 test("período de gestión de una encuesta según el mes del cliente", () => {

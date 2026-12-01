@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getPool } from "../../../lib/db";
-import { mesGestionActivo } from "../../../lib/gestion";
+import { mesesHabilitados } from "../../../lib/gestion";
 import { memo } from "../../../lib/cache";
 import {
   verifySessionToken,
@@ -120,9 +120,12 @@ export async function GET(request) {
     }
     // Por defecto, el mes de gestión activo. El encuestador solo ve ese mes; el admin
     // puede consultar cualquiera.
-    const activo = await mesGestionActivo(pool);
+    // El encuestador también puede consultar los meses reabiertos temporalmente.
+    const habilitados = await mesesHabilitados(pool);
+    const activo = habilitados[0];
     const pedido = searchParams.get("mes");
-    const mes = rol === "admin" && /^\d{4}-(0[1-9]|1[0-2])$/.test(pedido || "") ? pedido : activo.periodo;
+    const puedePedir = rol === "admin" || habilitados.some((m) => m.periodo === pedido);
+    const mes = puedePedir && /^\d{4}-(0[1-9]|1[0-2])$/.test(pedido || "") ? pedido : activo.periodo;
     const datos = await memo(`monitoreo:${mes}`, CACHE_MONITOREO_MS, () => calcularMonitoreo(pool, mes));
     return NextResponse.json({ ...datos, rol, mes_activo: activo.periodo });
   } catch (err) {

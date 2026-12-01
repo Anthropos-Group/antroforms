@@ -310,7 +310,10 @@ export default function EncuestaPage() {
       });
     fetchSesion("/api/clientes/meses", undefined, sesionExpirada, { reintentos: 2 })
       .then((r) => r.json())
-      .then((d) => d.mesActivo && setMesesPermitidos([d.mesActivo]))
+      .then((d) => {
+        if (Array.isArray(d.mesesHabilitados) && d.mesesHabilitados.length) setMesesPermitidos(d.mesesHabilitados);
+        else if (d.mesActivo) setMesesPermitidos([d.mesActivo]);
+      })
       .catch(() => {});
     fetchSesion("/api/cuestionarios/activo", undefined, sesionExpirada, { reintentos: 2 })
       // 404 = no hay cuestionario activo (se muestra como tal, no como error de conexión).
