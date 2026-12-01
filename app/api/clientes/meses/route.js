@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPool } from "../../../../lib/db";
 import { MESES_ES } from "../../../../lib/fecha";
-import { mesGestionActivo } from "../../../../lib/gestion";
+import { mesGestionActivo, mesesHabilitados } from "../../../../lib/gestion";
 import { tenant } from "../../../../lib/tenant";
 import { memo } from "../../../../lib/cache";
 import { conErrores } from "../../../../lib/http";
@@ -41,10 +41,12 @@ export const GET = conErrores("GET /api/clientes/meses", async () => {
   }
 
   // Mes de gestión activo (el único que ve el encuestador).
-  const activo = await mesGestionActivo(pool);
+  const [activo, habilitados] = await Promise.all([mesGestionActivo(pool), mesesHabilitados(pool)]);
   return NextResponse.json({
     mesActivo: activo.nombre,
     periodoActivo: activo.periodo,
+    // Activo + meses reabiertos temporalmente (lo que el encuestador puede encuestar).
+    mesesHabilitados: habilitados.map((m) => m.nombre),
     meses,
   });
 });

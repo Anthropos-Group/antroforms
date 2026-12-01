@@ -3,7 +3,7 @@ import { getPool } from "../../../../lib/db";
 import { fetchPerson, twentyConfigurado, twentyEnVivoDisponible, registrarFalloEnVivo } from "../../../../lib/twenty";
 import { filaCache, upsertClientes } from "../../../../lib/clientes";
 import { esUUID, errorJson, conErrores } from "../../../../lib/http";
-import { mesGestionActivo, esMesActivo } from "../../../../lib/gestion";
+import { mesesHabilitados, mesHabilitadoDeCliente } from "../../../../lib/gestion";
 import { pdvsConMetaAlcanzada, marcarMetaAlcanzada } from "../../../../lib/meta";
 import { tenant } from "../../../../lib/tenant";
 
@@ -61,9 +61,9 @@ export const GET = conErrores("GET /api/clientes/[id]", async (_request, { param
   }
   try {
     if (!tenant().metaPorGrupo || !tenant().gestionMensual) return NextResponse.json({ cliente, twentyDisponible });
-    const { nombre, periodo } = await mesGestionActivo(pool);
-    if (esMesActivo(cliente.mes_gestion, nombre)) {
-      const { pdvs } = await pdvsConMetaAlcanzada(periodo, pool);
+    const mesCliente = mesHabilitadoDeCliente(cliente.mes_gestion, await mesesHabilitados(pool));
+    if (mesCliente) {
+      const { pdvs } = await pdvsConMetaAlcanzada(mesCliente.periodo, pool);
       [cliente] = marcarMetaAlcanzada([cliente], pdvs);
     }
   } catch (err) {
