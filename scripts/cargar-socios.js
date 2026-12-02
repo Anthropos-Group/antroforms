@@ -6,6 +6,10 @@
 //
 //   TENANT=coop23dejulio node scripts/cargar-socios.js --base=BASE_SOCIOS.xlsx \
 //     [--oficinas=base_de_oficinas.xlsx] [--muestra=muestra.xlsx] [--limite=N] [--aplicar]
+//     [--ciudad=Tena --prefijo=TEN]
+//   (complemento de una ciudad con el formato de la base de socios: --ciudad fija la
+//    ciudad del estrato y --prefijo genera el código de muestra TEN-P-0001… y el orden
+//    de gestión, como principales listos para llamar)
 //
 // Sin --aplicar solo simula: lee, limpia, deduplica y muestra el resumen y un
 // ejemplo del registro que se enviaría. Con --aplicar crea en Twenty los socios
@@ -103,6 +107,15 @@ async function codigosExistentes() {
   return codigos;
 }
 
+async function codigosMuestraExistentes(codigos) {
+  const usados = [];
+  for (const c of codigos) {
+    const body = await twenty(`/people?limit=1&filter=${encodeURIComponent(`codigoMuestra[eq]:${c}`)}`);
+    if ((body.data?.people || []).length) usados.push(c);
+  }
+  return usados;
+}
+
 async function main() {
   const config = tenant();
   if (config.id !== "coop23dejulio") throw new Error("Este script es para TENANT=coop23dejulio");
@@ -133,6 +146,20 @@ async function main() {
       leerMuestra(args.muestra && path.resolve(args.muestra)),
     ]);
     ({ socios, resumen } = deduplicar(filas.map((f) => socioDesdeFila(f, oficinas))));
+    if (args.ciudad) for (const s of socios) s.ciudadOficina = String(args.ciudad);
+    if (args.prefijo) {
+      const prefijo = String(args.prefijo).toUpperCase();
+      if (!/^[A-Z]{3}$/.test(prefijo)) throw new Error("--prefijo debe ser de 3 letras (p. ej. TEN)");
+      socios.forEach((s, i) => {
+        s.codigoMuestra = `${prefijo}-P-${String(i + 1).padStart(4, "0")}`;
+        s.condicion = "PRINCIPAL";
+        s.ordenGestion = i + 1;
+      });
+    }
+    const porEstado = socios.reduce((acc, s) => ({ ...acc, [s.estadoGestion || "PENDIENTE"]: (acc[s.estadoGestion || "PENDIENTE"] || 0) + 1 }), {});
+    const porCiudad = socios.reduce((acc, s) => ({ ...acc, [s.ciudadOficina || "(sin ciudad)"]: (acc[s.ciudadOficina || "(sin ciudad)"] || 0) + 1 }), {});
+    console.log("Por estado inicial:", porEstado);
+    console.log("Por ciudad:", porCiudad);
   }
   let aCargar = muestra ? socios.filter((s) => muestra.has(s.codigoCliente)) : socios;
   if (args.limite) aCargar = aCargar.slice(0, Number(args.limite));
@@ -155,13 +182,21 @@ async function main() {
       celular: ejemplo.celular ? "09********" : undefined,
     });
   }
+  // Solo lectura: cuántos ya están en Twenty (no se duplican ni se modifican).
+  const existentes = process.env.TWENTY_API_URL ? await codigosExistentes() : null;
+  if (existentes) console.log(`Ya existen en Twenty (se omiten): ${aCargar.filter((s) => existentes.has(s.codigoCliente)).length}`);
+  if (aCargar.some((s) => s.codigoMuestra) && existentes) {
+    // Un código de muestra repetido mezclaría dos socios en reportes y reemplazos.
+    const nuevosCodigos = aCargar.filter((s) => !existentes.has(s.codigoCliente)).map((s) => s.codigoMuestra).filter(Boolean);
+    const usados = await codigosMuestraExistentes(nuevosCodigos);
+    if (usados.length) throw new Error(`Códigos de muestra ya usados en Twenty: ${usados.join(", ")}`);
+  }
   if (!APLICAR) {
     console.log("\nSimulación: no se escribió nada. Repite con --aplicar para cargar en Twenty.");
     return;
   }
 
-  const existentes = await codigosExistentes();
-  const nuevos = aCargar.filter((s) => !existentes.has(s.codigoCliente));
+  const nuevos = aCargar.filter((s) => !(existentes || new Set()).has(s.codigoCliente));
   console.log(`Ya existen en Twenty: ${aCargar.length - nuevos.length} · por crear: ${nuevos.length}`);
   let creados = 0;
   for (let i = 0; i < nuevos.length; i += LOTE) {
