@@ -214,13 +214,15 @@ module.exports = {
   enviosOficiales: {
     urlApp: "https://encuestas-puce.aiagentrevenue.online",
     whatsapp: {
-      // Plantillas de Meta (categoría Utilidad). Variables en orden: {{1}} nombre, {{2}} enlace (plantilla enviada a revisión el 2/12). Si Meta la
-      // aprueba con otro nombre o idioma, cambiar solo `nombre` / `idioma`.
+      // Plantillas de Meta (categoría Utilidad). Variables en orden: {{1}} nombre, {{2}} enlace.
+      // Plantilla aprobada en la cuenta Strattos (número 0958794736): «campana_puce»,
+      // Spanish (ECU). Se usa también para el enlace de consentimiento (lleva a firmar y
+      // luego a la encuesta).
       plantillas: {
-        encuesta: { nombre: "puce_enlace_encuesta", parametros: ["nombre", "enlace"] },
-        consentimiento: { nombre: "puce_consentimiento_informado", parametros: ["nombre", "enlace"] },
+        encuesta: { nombre: "campana_puce", parametros: ["nombre", "enlace"] },
+        consentimiento: { nombre: "campana_puce", parametros: ["nombre", "enlace"] },
       },
-      idioma: "es",
+      idioma: "es_EC",
     },
     correo: {
       remitente: "STRATTOS · Estudio PUCE <info@aiagentrevenue.online>",
