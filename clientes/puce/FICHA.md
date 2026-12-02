@@ -223,8 +223,9 @@ solo cuando su canal está configurado en el stack.
 - n8n «Antroforms PUCE > Envío de enlaces por correo» (`/webhook/antroforms-puce-correo`, activo):
   SMTP Strattos, remitente info@aiagentrevenue.online, botón con el enlace.
 - n8n «Antroforms PUCE > Envío de enlaces por WhatsApp» (`/webhook/antroforms-puce-whatsapp`,
-  activo): credencial WhatsApp Strattos, número 1204064976132168, plantilla con {{1}} nombre,
-  {{2}} empresa, {{3}} enlace. Nombres en `tenants/puce.js → enviosOficiales.whatsapp.plantillas`.
+  activo): credencial WhatsApp Strattos, número 1204064976132168, llamada directa a la API de Meta con la plantilla, idioma y variables
+  que manda la app (`tenants/puce.js → enviosOficiales.whatsapp.plantillas`: nombre y orden de
+  variables; hoy {{1}} nombre, {{2}} enlace).
 - Ambos flujos verifican `Authorization: Bearer <ENVIOS_WEBHOOK_TOKEN>`.
 - Stack `antroforms-puce`: `ENVIOS_CORREO_URL`, `ENVIOS_WHATSAPP_URL` (cuando haya plantilla) y
   `ENVIOS_WEBHOOK_TOKEN`.
