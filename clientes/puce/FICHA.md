@@ -218,6 +218,11 @@ Los encuestadores **no** usan su WhatsApp ni su correo personal. En «Compartir 
 cuadro del consentimiento: «Enviar por WhatsApp de Strattos» y «Enviar desde
 info@aiagentrevenue.online», con el celular y el correo de la base (editables). Cada botón aparece
 solo cuando su canal está configurado en el stack.
+- Al enviar se listan los celulares (WhatsApp confirmado, Teléfono 1, Teléfono 2, Otros teléfonos)
+  y correos (correo confirmado, correo de la empresa) de la ficha; el encuestador pregunta
+  «¿me confirma si su número es el 09…?» y elige, o escribe otro. El contacto elegido/nuevo queda
+  como **confirmado** en la app y en Twenty (WhatsApp → «WhatsApp confirmado», el anterior pasa a
+  «Otros teléfonos» con fecha y encuestador; correo → «Correo 2»). Para pruebas, desmarcar «Guardar».
 - La app arma el enlace en el servidor y lo entrega a n8n (`lib/envios.js`; registro en la tabla
   `envios`: quién, cuándo, destino enmascarado y si salió). Máximo 6 envíos por empresa por hora.
 - n8n «Antroforms PUCE > Envío de enlaces por correo» (`/webhook/antroforms-puce-correo`, activo):

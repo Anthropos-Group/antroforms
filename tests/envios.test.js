@@ -22,3 +22,19 @@ test("PUCE: envíos por WhatsApp/correo de Strattos; los demás clientes no camb
   assert.equal(tenant("edimca").enviosOficiales, undefined);
   assert.equal(tenant("coop23dejulio").enviosOficiales, undefined);
 });
+
+test("contactos para confirmar: celulares y correos registrados, sin repetidos", () => {
+  const { opcionesWhatsApp, opcionesCorreo, celularesEn } = require("../lib/contactos-envio");
+  const cliente = {
+    telefono1: "0991234567",
+    datos: { whatsapp: "+593 98 765 4321", telefono2: "022404419", telefono3: "0991234567 / 0977777777 · 0987654321 (WhatsApp anterior)", correo: "info@empresa.ec; ventas@empresa.ec", correo2: "gerente@empresa.ec" },
+  };
+  assert.deepEqual(opcionesWhatsApp(cliente), [
+    { etiqueta: "WhatsApp confirmado", valor: "0987654321" },
+    { etiqueta: "Teléfono 1", valor: "0991234567" },
+    { etiqueta: "Otros teléfonos", valor: "0977777777" },
+  ]);
+  assert.deepEqual(opcionesCorreo(cliente).map((o) => o.valor), ["gerente@empresa.ec", "info@empresa.ec", "ventas@empresa.ec"]);
+  assert.deepEqual(celularesEn("fijo 022404419"), []);
+  assert.deepEqual(opcionesWhatsApp({ datos: {} }), []);
+});
