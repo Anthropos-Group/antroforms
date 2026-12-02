@@ -40,6 +40,7 @@ const RULES = [
   // Consentimiento firmado: el registro completo (con cédulas) solo para administradores;
   // la firma pública (/c/…, /api/c/…) no pasa por aquí.
   { prefix: "/api/consentimientos/export", methods: "all", auth: "admin" },
+  { prefix: "/api/consentimientos/registro", methods: "all", auth: "admin" },
   { prefix: "/api/consentimientos", methods: "all", auth: "any" },
 ];
 

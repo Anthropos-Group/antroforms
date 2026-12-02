@@ -80,7 +80,7 @@ export default function FirmaConsentimiento({ titulo, texto, empresa, endpoint, 
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nombre, tipo_documento: tipo, documento, decision, ubicacion }),
+        body: JSON.stringify({ nombre, tipo_documento: tipo, documento, decision, leido, ubicacion }),
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(d.error || d.mensaje || "No se pudo registrar. Intente de nuevo.");
