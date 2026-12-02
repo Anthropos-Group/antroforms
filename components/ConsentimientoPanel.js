@@ -10,6 +10,8 @@
 // no avanza (y el servidor tampoco acepta «Sí» sin la firma).
 
 import { useCallback, useEffect, useState } from "react";
+import EnvioOficial from "./EnvioOficial";
+import { useTenant } from "./TenantProvider";
 
 function whatsappDe(telefono) {
   const d = String(telefono || "").replace(/\D/g, "");
@@ -21,6 +23,7 @@ function whatsappDe(telefono) {
 const REVISION_MS = 3000;
 
 export default function ConsentimientoPanel({ cliente, encuestadorId, valorActual, alUsarFirma, bloquear = false }) {
+  const tenant = useTenant();
   const [estado, setEstado] = useState(null);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
@@ -107,7 +110,9 @@ export default function ConsentimientoPanel({ cliente, encuestadorId, valorActua
     setTimeout(() => setCopiado(false), 2000);
   }
 
-  const botones = pendiente && (
+  const botones = pendiente && (tenant.envios ? (
+    <EnvioOficial envios={tenant.envios} cliente={cliente} encuestadorId={encuestadorId} tipo="consentimiento" compacto />
+  ) : (
     <div className="compartir-botones">
       <a className="btn" href={`https://wa.me/${wa}?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noreferrer">WhatsApp</a>
       <a className="btn" href={`mailto:${cliente?.datos?.correo || ""}?subject=${encodeURIComponent("Consentimiento informado – Estudio PUCE")}&body=${encodeURIComponent(mensaje)}`}>Correo</a>
@@ -115,7 +120,7 @@ export default function ConsentimientoPanel({ cliente, encuestadorId, valorActua
       <button type="button" className="btn" onClick={copiar}>{copiado ? "✓ Copiado" : "Copiar"}</button>
       {!bloquear && <button type="button" className="btn" onClick={actualizar}>↻ Revisar firma</button>}
     </div>
-  );
+  ));
 
   if (bloquear) {
     return (

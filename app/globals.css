@@ -1227,3 +1227,8 @@ textarea {
   .admin-main { margin: 0 !important; padding: 0 !important; }
   .constancia .consentimiento-texto { max-height: none; overflow: visible; }
 }
+
+/* Envío por canales oficiales (EnvioOficial) */
+.envio-oficial .envio-fila { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.envio-oficial .envio-fila .search-input { flex: 1 1 200px; min-width: 0; margin: 0; }
+.envio-oficial .envio-fila .btn { white-space: nowrap; }
