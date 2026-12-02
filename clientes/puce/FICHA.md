@@ -211,3 +211,17 @@ servidor, respaldo fuera del servidor y plazo de conservación/eliminación de l
 - Borrar los registros de ejemplo de fábrica del Twenty.
 - ¿Cuotas por ciudad o sector? (por ahora la cuota del reporte = tamaño de la muestra).
 - Destinatarios y hora del reporte, si se envía por correo.
+
+## Envío por los canales oficiales de Strattos (protección de datos)
+
+Los encuestadores **no** usan su WhatsApp ni su correo personal. En «Compartir enlace» y en el
+cuadro del consentimiento hay dos botones: «Enviar por WhatsApp de Strattos» y «Enviar desde
+info@strattos.io», con el celular y el correo de la base (editables).
+- La app arma el enlace en el servidor y lo entrega al webhook de n8n
+  «Antroforms PUCE > Envío de enlaces (WhatsApp + correo)» (`lib/envios.js`, tabla `envios`: quién,
+  cuándo, a qué destino enmascarado y si salió). Máximo 6 envíos por empresa por hora.
+- WhatsApp: plantilla de Meta (categoría Utilidad) con variables {{1}} nombre, {{2}} empresa,
+  {{3}} enlace. Nombres: `puce_enlace_encuesta` y `puce_consentimiento_informado`.
+- Correo: SendGrid (Email API) desde info@strattos.io.
+- Variables del stack `antroforms-puce`: `ENVIOS_WEBHOOK_URL` (URL de producción del webhook) y
+  `ENVIOS_WEBHOOK_TOKEN` (secreto; el mismo valor va en la credencial Header Auth del webhook en n8n).

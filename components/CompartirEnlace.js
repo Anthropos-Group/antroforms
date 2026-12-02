@@ -6,6 +6,7 @@
 // gestión queda registrada como «Enlace enviado» (lib/enlaces.js).
 
 import { useEffect, useState } from "react";
+import EnvioOficial from "./EnvioOficial";
 
 const MENSAJE_DEFECTO =
   "Buenos días/tardes. Le compartimos el enlace para responder la encuesta del estudio. Puede llenarla cuando le resulte conveniente; su avance se guarda solo y puede continuar después con el mismo enlace: {{ENLACE}}";
@@ -141,20 +142,24 @@ export default function CompartirEnlace({ tenant, cliente, encuestadorId, cuesti
                 )}
                 <label className="field-label">Mensaje para el encuestado</label>
                 <textarea readOnly value={mensaje} rows={4} style={{ fontSize: 13 }} onFocus={(e) => e.target.select()} />
-                <div className="compartir-botones">
-                  <a className="btn" href={`https://wa.me/${wa}?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noreferrer">
-                    WhatsApp
-                  </a>
-                  <a className="btn" href={`mailto:${correo}?subject=${encodeURIComponent(tenant.enlaceAsunto || "Encuesta del estudio")}&body=${encodeURIComponent(mensaje)}`}>
-                    Correo
-                  </a>
-                  <a className="btn" href={`sms:${cliente?.telefono1 || ""}?&body=${encodeURIComponent(mensaje)}`}>
-                    SMS
-                  </a>
-                  <button type="button" className="btn btn-primary" onClick={copiar}>
-                    {copiado ? "✓ Copiado" : "Copiar mensaje"}
-                  </button>
-                </div>
+                {tenant.envios ? (
+                  <EnvioOficial envios={tenant.envios} cliente={cliente} encuestadorId={encuestadorId} tipo="encuesta" />
+                ) : (
+                  <div className="compartir-botones">
+                    <a className="btn" href={`https://wa.me/${wa}?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noreferrer">
+                      WhatsApp
+                    </a>
+                    <a className="btn" href={`mailto:${correo}?subject=${encodeURIComponent(tenant.enlaceAsunto || "Encuesta del estudio")}&body=${encodeURIComponent(mensaje)}`}>
+                      Correo
+                    </a>
+                    <a className="btn" href={`sms:${cliente?.telefono1 || ""}?&body=${encodeURIComponent(mensaje)}`}>
+                      SMS
+                    </a>
+                    <button type="button" className="btn btn-primary" onClick={copiar}>
+                      {copiado ? "✓ Copiado" : "Copiar mensaje"}
+                    </button>
+                  </div>
+                  )}
                 <div style={{ fontSize: 12, color: "#64748b", marginTop: 12, lineHeight: 1.6 }}>
                   Creado el {fechaCorta(enlace.creado_en)}
                   {enlace.encuestador ? ` por ${enlace.encuestador}` : ""} · vence el {fechaCorta(enlace.vence_en)} ·{" "}

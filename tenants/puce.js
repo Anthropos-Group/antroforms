@@ -202,6 +202,28 @@ module.exports = {
     // Respuestas que pone el sistema al enviarla por enlace (no se le muestran).
     respuestasFijas: { CANAL: "ENLACE", GESTION: "RESPONDE" },
   },
+  // Envío del enlace desde los canales oficiales de STRATTOS (lib/envios.js, vía n8n):
+  // WhatsApp por API con plantilla aprobada por Meta y correo desde info@strattos.io.
+  // Los encuestadores no usan su WhatsApp ni su correo personal (protección de datos).
+  // Variables del stack: ENVIOS_WEBHOOK_URL y ENVIOS_WEBHOOK_TOKEN.
+  enviosOficiales: {
+    urlApp: "https://encuestas-puce.aiagentrevenue.online",
+    whatsapp: {
+      // Nombres de las plantillas aprobadas en Meta (categoría Utilidad). Variables:
+      // {{1}} nombre, {{2}} empresa, {{3}} enlace.
+      plantillas: { encuesta: "puce_enlace_encuesta", consentimiento: "puce_consentimiento_informado" },
+      idioma: "es",
+    },
+    correo: {
+      remitente: "STRATTOS <info@strattos.io>",
+      asuntos: {
+        encuesta: "Invitación PUCE – Estudio sobre empresas manufactureras de Pichincha",
+        consentimiento: "Consentimiento informado – Estudio PUCE sobre empresas manufactureras",
+      },
+      mensajeConsentimiento:
+        "Estimado/a: le saluda STRATTOS, empresa contratada por la Pontificia Universidad Católica del Ecuador (PUCE) para el estudio «Capacidades organizacionales para la transformación competitiva de la industria manufacturera». Antes de iniciar la encuesta, le pedimos registrar su consentimiento informado (nombre y cédula) en este enlace: {{ENLACE}} · Para verificar el estudio: iarueda@puce.edu.ec. ¡Muchas gracias!",
+    },
+  },
   metaPorGrupo: false,
 
   // 0002 carga el cuestionario de EDIMCA: aquí el cuestionario es otro.
