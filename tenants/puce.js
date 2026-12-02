@@ -211,9 +211,12 @@ module.exports = {
   enviosOficiales: {
     urlApp: "https://encuestas-puce.aiagentrevenue.online",
     whatsapp: {
-      // Nombres de las plantillas aprobadas en Meta (categoría Utilidad). Variables:
-      // {{1}} nombre, {{2}} empresa, {{3}} enlace.
-      plantillas: { encuesta: "puce_enlace_encuesta", consentimiento: "puce_consentimiento_informado" },
+      // Plantillas de Meta (categoría Utilidad). Variables en orden: {{1}} nombre, {{2}} enlace (plantilla enviada a revisión el 2/12). Si Meta la
+      // aprueba con otro nombre o idioma, cambiar solo `nombre` / `idioma`.
+      plantillas: {
+        encuesta: { nombre: "puce_enlace_encuesta", parametros: ["nombre", "enlace"] },
+        consentimiento: { nombre: "puce_consentimiento_informado", parametros: ["nombre", "enlace"] },
+      },
       idioma: "es",
     },
     correo: {
