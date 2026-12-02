@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/admin/encuestadores", label: "Encuestadores", icon: "🧑‍💼" },
   { href: "/admin/administradores", label: "Administradores", icon: "🔐" },
   { href: "/admin/reportes", label: "Reportes", icon: "📊" },
+  { href: "/admin/consentimientos", label: "Consentimientos", icon: "✍️", si: (t) => t.consentimiento },
   { href: "/admin/monitoreo", label: "Monitoreo", icon: "📈" },
   { href: "/admin/sync", label: "Historial Twenty", icon: "🔄" },
   { href: "/admin/uso", label: "Uso de Supabase", icon: "🗄️" },
@@ -36,7 +37,7 @@ export default function AdminNav() {
       </div>
 
       <nav className="sidebar-nav">
-        {LINKS.map((l) => {
+        {LINKS.filter((l) => !l.si || l.si(tenant)).map((l) => {
           const active = pathname.startsWith(l.href);
           return (
             <Link key={l.href} href={l.href} className={`sidebar-link${active ? " active" : ""}`}>

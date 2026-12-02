@@ -171,6 +171,9 @@ module.exports = {
   // Si cambia el texto, sube `version`: cada firma guarda la versión y la huella del
   // texto que leyó.
   consentimientoFirmado: {
+    // La encuesta (llamada, WhatsApp o correo) no avanza hasta que el encuestado firme
+    // «Autorizo» en el enlace: la pantalla se desbloquea sola y el servidor lo exige.
+    bloquearEncuesta: true,
     version: "2026-12-01",
     diasVigencia: 15,
     pregunta: "CI1",

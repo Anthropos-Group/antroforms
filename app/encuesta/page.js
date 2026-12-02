@@ -626,6 +626,8 @@ export default function EncuestaPage() {
           });
         } else if (data.code === "YA_ENCUESTADO" || data.code === "MES_NO_PERMITIDO" || data.code === "META_ALCANZADA") {
           setErrorEnvio({ tipo: "duplicado", mensaje: data.error });
+        } else if (data.code === "CONSENTIMIENTO_PENDIENTE") {
+          setErrorEnvio({ tipo: "revisar", mensaje: data.error });
         } else if (data.code === "RESPUESTAS_INVALIDAS") {
           // P. ej. la pregunta de corte y laminado quedó omitida con datos viejos del
           // cliente: se traen los vigentes (la reactiva) y se dice qué falta.
@@ -1268,6 +1270,7 @@ export default function EncuestaPage() {
                     <>
                       {tenant.consentimiento && preguntaActual.codigo === tenant.consentimiento.pregunta && (
                         <ConsentimientoPanel
+                          bloquear={!!tenant.consentimiento.bloquear}
                           cliente={cliente}
                           encuestadorId={encuestadorId}
                           valorActual={respuestas[preguntaActual.id]}
@@ -1351,7 +1354,9 @@ export default function EncuestaPage() {
                         );
                       })()}
 
-                      {TIPOS_CON_CAMPOS.includes(preguntaActual.tipo) && (
+                      {TIPOS_CON_CAMPOS.includes(preguntaActual.tipo) &&
+                        // Con bloqueo, la respuesta de consentimiento la pone la firma, no el encuestador.
+                        !(tenant.consentimiento?.bloquear && preguntaActual.codigo === tenant.consentimiento.pregunta) && (
                         <PreguntaCampos
                           pregunta={preguntaActual}
                           valor={respuestas[preguntaActual.id]}

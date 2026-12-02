@@ -87,11 +87,14 @@ test("consentimiento firmado: cédula ecuatoriana válida, pasaporte y datos obl
   assert.match(datosFirma({ nombre: "Ana", documento: "1710034065", decision: "AUTORIZA" }, meta).error, /nombre/);
   assert.match(datosFirma({ nombre: "Ana Pérez", documento: "1710034066", decision: "AUTORIZA" }, meta).error, /cédula/);
   assert.match(datosFirma({ nombre: "Ana Pérez", documento: "1710034065" }, meta).error, /autoriza/);
-  const ok = datosFirma({ nombre: "  Ana   Pérez ", documento: "171-003-4065", decision: "AUTORIZA", ubicacion: { lat: -0.18, lon: -78.47, precision: 30 } }, meta);
+  // «Autorizo» exige la casilla «He leído el documento»; «No autorizo» no.
+  assert.match(datosFirma({ nombre: "Ana Pérez", documento: "1710034065", decision: "AUTORIZA" }, meta).error, /leyó/);
+  const ok = datosFirma({ nombre: "  Ana   Pérez ", documento: "171-003-4065", decision: "AUTORIZA", leido: true, ubicacion: { lat: -0.18, lon: -78.47, precision: 30 } }, meta);
   assert.equal(ok.nombre, "Ana Pérez");
   assert.equal(ok.numero, "1710034065");
   assert.deepEqual(ok.ubicacion, { lat: -0.18, lon: -78.47, precision_m: 30 });
   assert.equal(ok.ip, "1.2.3.4");
+  assert.equal(ok.leido, true);
   const sinUbic = datosFirma({ nombre: "Ana Pérez", documento: "1710034065", decision: "NO_AUTORIZA", ubicacion: { motivo: "no permitida" } }, meta);
   assert.deepEqual(sinUbic.ubicacion, { permitida: false, motivo: "no permitida" });
 });
@@ -99,6 +102,8 @@ test("consentimiento firmado: cédula ecuatoriana válida, pasaporte y datos obl
 test("PUCE: consentimiento con la declaratoria oficial, ligado a CI1 y a un campo de Twenty", () => {
   const c = tenant("puce").consentimientoFirmado;
   assert.equal(c.pregunta, "CI1");
+  // La encuesta se bloquea hasta la firma (pantalla y servidor).
+  assert.equal(c.bloquearEncuesta, true);
   assert.match(c.texto, /Yo, declaro que he leído o se me ha leído este documento de consentimiento informado/);
   assert.match(c.texto, /Se me entregará una copia de este documento una vez firmado por las partes\./);
   assert.ok(tenant("puce").esquemaTwenty.some((f) => f.name === c.campoTwenty));

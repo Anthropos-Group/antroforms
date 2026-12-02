@@ -134,16 +134,24 @@ clave; carta del Decanato y consentimiento antes de iniciar (CI1); hasta 3 recor
 
 Texto: información del estudio + **declaratoria oficial** (Parte II del consentimiento de la PUCE),
 `tenants/puce.js → consentimientoFirmado` (versión `2026-12-01`; si cambia el texto, subir la versión).
-- **Llamada/WhatsApp/correo:** en la pregunta CI1 el encuestador pulsa «Enviar enlace de
-  consentimiento» → `/c/<token>` (vence en 15 días): el encuestado lee, escribe nombre y cédula
-  (validada con dígito verificador; o pasaporte) y elige Autorizo / No autorizo. El panel muestra la
-  firma y con un clic marca CI1 y pasa el nombre al encuestado.
+- **Llamada/WhatsApp/correo (encuesta bloqueada hasta la firma, `bloquearEncuesta`):** al llegar
+  a CI1 se genera solo el enlace `/c/<token>` (vence en 15 días) con el aviso «Por favor, comparta
+  este enlace con el encuestado» y botones WhatsApp/Correo/SMS/Copiar. La pantalla revisa cada 3 s:
+  muestra cuándo lo abre y, apenas firma, marca CI1 sola («Autorizo» → Sí + su nombre;
+  «No autorizo» → No = rechazo). No hay botones manuales de CI1, y el servidor rechaza «Sí» sin
+  firma «Autorizo» (código CONSENTIMIENTO_PENDIENTE). El encuestado lee, escribe nombre y cédula
+  (validada con dígito verificador; o pasaporte), marca «He leído» y elige Autorizo / No autorizo.
 - **Encuesta por enlace:** la firma es el primer paso obligatorio; CI1 se responde con ella.
 - Evidencia guardada: fecha, decisión, nombre, cédula (cifrada AES-256-GCM), IP, navegador,
   ubicación del dispositivo (si la permite), datos de red de Cloudflare, versión y huella SHA-256
   del texto. Comprobante imprimible para el encuestado (su «copia»). En Twenty: campo
   «Consentimiento firmado».
-- Registro para el comité: Admin → Reportes → «Consentimientos firmados (Excel)» (solo administradores).
+- Además se guardan la casilla «He leído», la **copia íntegra del texto** y un **sello de
+  integridad** SHA-256 encadenado a la firma anterior (como un libro foliado): si alguien cambia
+  cualquier dato en la base, la verificación lo marca como «alterada».
+- Registro para el comité (solo administradores): Admin → **Consentimientos** (lista con
+  verificación + **constancia imprimible/PDF** de cada firma: recorrido, IP, ubicación con mapa,
+  navegador, texto firmado, sello) y Admin → Reportes → «Consentimientos firmados (Excel)».
 
 ## Nombre del encuestado
 
