@@ -30,6 +30,11 @@ services:
       REFRESCO_MINUTOS: ${REFRESCO_MINUTOS:-3}
       SYNC_HORAS_ECUADOR: ${SYNC_HORAS_ECUADOR:-22}
       KEEPALIVE_MINUTOS: ${KEEPALIVE_MINUTOS:-60}
+      # Envío de enlaces por los canales oficiales vía n8n (lib/envios.js). Vacías =
+      # apagado (los demás clientes no las usan).
+      ENVIOS_WHATSAPP_URL: ${ENVIOS_WHATSAPP_URL:-}
+      ENVIOS_CORREO_URL: ${ENVIOS_CORREO_URL:-}
+      ENVIOS_WEBHOOK_TOKEN: ${ENVIOS_WEBHOOK_TOKEN:-}
     expose:
       - "3000"
     networks:
