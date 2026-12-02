@@ -215,13 +215,16 @@ servidor, respaldo fuera del servidor y plazo de conservación/eliminación de l
 ## Envío por los canales oficiales de Strattos (protección de datos)
 
 Los encuestadores **no** usan su WhatsApp ni su correo personal. En «Compartir enlace» y en el
-cuadro del consentimiento hay dos botones: «Enviar por WhatsApp de Strattos» y «Enviar desde
-info@strattos.io», con el celular y el correo de la base (editables).
-- La app arma el enlace en el servidor y lo entrega al webhook de n8n
-  «Antroforms PUCE > Envío de enlaces (WhatsApp + correo)» (`lib/envios.js`, tabla `envios`: quién,
-  cuándo, a qué destino enmascarado y si salió). Máximo 6 envíos por empresa por hora.
-- WhatsApp: plantilla de Meta (categoría Utilidad) con variables {{1}} nombre, {{2}} empresa,
-  {{3}} enlace. Nombres: `puce_enlace_encuesta` y `puce_consentimiento_informado`.
-- Correo: SendGrid (Email API) desde info@strattos.io.
-- Variables del stack `antroforms-puce`: `ENVIOS_WEBHOOK_URL` (URL de producción del webhook) y
-  `ENVIOS_WEBHOOK_TOKEN` (secreto; el mismo valor va en la credencial Header Auth del webhook en n8n).
+cuadro del consentimiento: «Enviar por WhatsApp de Strattos» y «Enviar desde
+info@aiagentrevenue.online», con el celular y el correo de la base (editables). Cada botón aparece
+solo cuando su canal está configurado en el stack.
+- La app arma el enlace en el servidor y lo entrega a n8n (`lib/envios.js`; registro en la tabla
+  `envios`: quién, cuándo, destino enmascarado y si salió). Máximo 6 envíos por empresa por hora.
+- n8n «Antroforms PUCE > Envío de enlaces por correo» (`/webhook/antroforms-puce-correo`, activo):
+  SMTP Strattos, remitente info@aiagentrevenue.online, botón con el enlace.
+- n8n «Antroforms PUCE > Envío de enlaces por WhatsApp» (`/webhook/antroforms-puce-whatsapp`,
+  activo): credencial WhatsApp Strattos, número 1204064976132168, plantilla con {{1}} nombre,
+  {{2}} empresa, {{3}} enlace. Nombres en `tenants/puce.js → enviosOficiales.whatsapp.plantillas`.
+- Ambos flujos verifican `Authorization: Bearer <ENVIOS_WEBHOOK_TOKEN>`.
+- Stack `antroforms-puce`: `ENVIOS_CORREO_URL`, `ENVIOS_WHATSAPP_URL` (cuando haya plantilla) y
+  `ENVIOS_WEBHOOK_TOKEN`.
