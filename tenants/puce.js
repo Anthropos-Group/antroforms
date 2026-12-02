@@ -203,9 +203,11 @@ module.exports = {
     respuestasFijas: { CANAL: "ENLACE", GESTION: "RESPONDE" },
   },
   // Envío del enlace desde los canales oficiales de STRATTOS (lib/envios.js, vía n8n):
-  // WhatsApp por API con plantilla aprobada por Meta y correo desde info@strattos.io.
+  // WhatsApp por API con plantilla aprobada por Meta y correo desde info@aiagentrevenue.online
+  // (dominio autorizado por la PUCE). Flujos de n8n: «Antroforms PUCE > Envío de enlaces por
+  // WhatsApp» y «… por correo».
   // Los encuestadores no usan su WhatsApp ni su correo personal (protección de datos).
-  // Variables del stack: ENVIOS_WEBHOOK_URL y ENVIOS_WEBHOOK_TOKEN.
+  // Variables del stack: ENVIOS_WHATSAPP_URL, ENVIOS_CORREO_URL y ENVIOS_WEBHOOK_TOKEN.
   enviosOficiales: {
     urlApp: "https://encuestas-puce.aiagentrevenue.online",
     whatsapp: {
@@ -215,7 +217,7 @@ module.exports = {
       idioma: "es",
     },
     correo: {
-      remitente: "STRATTOS <info@strattos.io>",
+      remitente: "STRATTOS · Estudio PUCE <info@aiagentrevenue.online>",
       asuntos: {
         encuesta: "Invitación PUCE – Estudio sobre empresas manufactureras de Pichincha",
         consentimiento: "Consentimiento informado – Estudio PUCE sobre empresas manufactureras",
