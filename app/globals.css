@@ -1232,3 +1232,9 @@ textarea {
 .envio-oficial .envio-fila { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
 .envio-oficial .envio-fila .search-input { flex: 1 1 200px; min-width: 0; margin: 0; }
 .envio-oficial .envio-fila .btn { white-space: nowrap; }
+.envio-oficial .envio-canal { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px 10px; margin: 8px 0 0; background: #fff; }
+.envio-oficial .envio-canal legend { font-size: 12.5px; font-weight: 700; color: #334155; padding: 0 4px; }
+.envio-oficial .envio-pregunta { font-size: 12.5px; color: #1e40af; margin-bottom: 4px; }
+.envio-oficial .envio-opcion { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; margin: 4px 0; cursor: pointer; }
+.envio-oficial .envio-opcion input { margin-top: 3px; }
+.envio-oficial .envio-etiqueta { color: #64748b; font-size: 12px; }

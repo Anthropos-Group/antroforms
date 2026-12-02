@@ -35,6 +35,9 @@ module.exports = {
       telefono2: "telefono2",
       correo: "correoContacto",
       whatsapp: "whatsapp",
+      // Contactos confirmados por el encuestado al enviar enlaces (lib/envios.js).
+      correo2: "correo2",
+      telefono3: "telefono3",
       ciudad: "ciudad",
       sector: "sector",
       prioridad: "prioridad",
