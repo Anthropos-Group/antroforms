@@ -216,11 +216,12 @@ module.exports = {
     whatsapp: {
       // Plantillas de Meta (categoría Utilidad). Variables en orden: {{1}} nombre, {{2}} enlace.
       // Plantilla aprobada en la cuenta Strattos (número 0958794736): «campana_puce»,
-      // Spanish (ECU). Se usa también para el enlace de consentimiento (lleva a firmar y
-      // luego a la encuesta).
+      // Spanish (ECU), para el enlace de la encuesta; «consentimiento_puce» para el de
+      // consentimiento.
       plantillas: {
         encuesta: { nombre: "campana_puce", parametros: ["nombre", "enlace"] },
-        consentimiento: { nombre: "campana_puce", parametros: ["nombre", "enlace"] },
+        // Texto fijo + botón «Ir a Enlace» → https://encuestas-puce.aiagentrevenue.online/c/{{1}}.
+        consentimiento: { nombre: "consentimiento_puce", parametros: [], boton: "token" },
       },
       idioma: "es_EC",
     },
