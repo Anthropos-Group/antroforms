@@ -230,7 +230,10 @@ solo cuando su canal está configurado en el stack.
 - n8n «Antroforms PUCE > Envío de enlaces por WhatsApp» (`/webhook/antroforms-puce-whatsapp`,
   activo): credencial WhatsApp Strattos, número 1204064976132168, llamada directa a la API de Meta con la plantilla, idioma y variables
   que manda la app (`tenants/puce.js → enviosOficiales.whatsapp.plantillas`: nombre y orden de
-  variables; hoy `campana_puce`, Spanish (ECU), {{1}} nombre, {{2}} enlace).
+  variables). Encuesta: `campana_puce` (Spanish ECU, {{1}} nombre, {{2}} enlace). Consentimiento:
+  `consentimiento_puce` (texto fijo + botón «Ir a Enlace» → `/c/{{1}}`, {{1}} = código del enlace).
+  Tras enviar, el contacto de Chatwoot (cuenta 5, bandeja 21) recibe la etiqueta `template_dna`
+  (se crea el contacto si no existe) para que Tera Strattos no lo atienda como lead.
 - Ambos flujos verifican `Authorization: Bearer <ENVIOS_WEBHOOK_TOKEN>`.
 - Stack `antroforms-puce`: `ENVIOS_CORREO_URL`, `ENVIOS_WHATSAPP_URL` (cuando haya plantilla) y
   `ENVIOS_WEBHOOK_TOKEN`.

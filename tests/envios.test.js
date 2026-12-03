@@ -17,7 +17,7 @@ test("envíos oficiales: normaliza celulares de Ecuador y valida correos", () =>
 test("PUCE: envíos por WhatsApp/correo de Strattos; los demás clientes no cambian", () => {
   const e = tenant("puce").enviosOficiales;
   assert.deepEqual(e.whatsapp.plantillas.encuesta.parametros, ["nombre", "enlace"]);
-  assert.ok(e.whatsapp.plantillas.consentimiento.nombre);
+  assert.deepEqual(e.whatsapp.plantillas.consentimiento, { nombre: "consentimiento_puce", parametros: [], boton: "token" });
   assert.match(e.correo.remitente, /info@aiagentrevenue\.online/);
   assert.equal(tenant("edimca").enviosOficiales, undefined);
   assert.equal(tenant("coop23dejulio").enviosOficiales, undefined);
