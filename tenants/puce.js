@@ -44,6 +44,12 @@ module.exports = {
       elegibilidad: "elegibilidad",
       // Se nombra en el guion de apertura: «¿hablo con <representante>, de <empresa>?».
       representante_legal: "representanteLegal",
+      // Perfil para el análisis multigrupo (los entrega el gestor de la base;
+      // carga: scripts/cargar-empresas.js --solo-perfil). Vacíos hasta que se carguen.
+      empleados: "empleados",
+      ventas_anuales: "ventasAnuales",
+      anio_constitucion: "anioConstitucion",
+      exporta: "exporta",
     },
     // Respuestas que también se escriben en Twenty al cerrar cada gestión.
     respuestasACampos: {
@@ -109,6 +115,11 @@ module.exports = {
     { name: "origenBase", label: "Origen de la base", type: "TEXT", icon: "IconDatabase" },
     { name: "representanteLegal", label: "Representante legal", type: "TEXT", icon: "IconUserStar" },
     { name: "sitioWeb", label: "Sitio web", type: "TEXT", icon: "IconWorld" },
+    // Perfil de la empresa para el análisis multigrupo (pedido del analista).
+    { name: "empleados", label: "Número de empleados", type: "NUMBER", icon: "IconUsers" },
+    { name: "ventasAnuales", label: "Ventas anuales (USD)", type: "NUMBER", icon: "IconCurrencyDollar" },
+    { name: "anioConstitucion", label: "Año de constitución", type: "NUMBER", icon: "IconCalendar" },
+    { name: "exporta", label: "Exporta", type: "TEXT", icon: "IconWorldUpload" },
     // Gestión (se llenan desde la encuesta).
     { name: "contactoDerivadoNombre", label: "Otro contacto: nombre", type: "TEXT", icon: "IconUserShare" },
     { name: "contactoDerivadoTelefono", label: "Otro contacto: teléfono", type: "TEXT", icon: "IconPhone" },
@@ -150,13 +161,24 @@ module.exports = {
     codigo: "CODIGO_EMPRESA",
     // Diccionario legible: una fila por columna, con enunciado completo y valores.
     diccionario: "por_columna",
+    // Columna REGISTRO_FINAL (1 = la fila que representa a la empresa: la encuesta
+    // completa o, si no hay, la última gestión) y hoja «Registro final».
+    registroFinal: true,
+    grupo: {
+      descripcion: "Tamaño de la empresa según la base de Strattos (columna TAMANO).",
+      valores: "GRANDE · MEDIANA",
+    },
     datos: [
-      { header: "RAZON_SOCIAL", dato: "razon_social" },
-      { header: "RUC", dato: "ruc" },
-      { header: "SEGMENTO", dato: "sector" },
-      { header: "CANTON", dato: "ciudad" },
-      { header: "PRIORIDAD", dato: "prioridad" },
-      { header: "ELEGIBILIDAD", dato: "elegibilidad" },
+      { header: "RAZON_SOCIAL", dato: "razon_social", descripcion: "Razón social de la empresa (base de empresas)." },
+      { header: "RUC", dato: "ruc", descripcion: "RUC de la empresa (13 dígitos)." },
+      { header: "SEGMENTO", dato: "sector", descripcion: "Segmento CIIU de la empresa (base de empresas).", valores: "Código CIIU y actividad, p. ej. «C10,Alimentos»" },
+      { header: "CANTON", dato: "ciudad", descripcion: "Cantón de la planta (base de empresas)." },
+      { header: "PRIORIDAD", dato: "prioridad", descripcion: "Prioridad de contacto asignada por Strattos.", valores: "1 = más alta · 2 · 3" },
+      { header: "ELEGIBILIDAD", dato: "elegibilidad", descripcion: "Elegibilidad de la empresa según la base.", valores: "Elegible · Por validar: CIIU…" },
+      { header: "EMPLEADOS", dato: "empleados", formato: "numero", descripcion: "Número de empleados de la empresa (base de empresas).", valores: "Número entero · vacío = sin dato en la base" },
+      { header: "VENTAS_ANUALES", dato: "ventas_anuales", formato: "numero", descripcion: "Ventas o ingresos anuales de la empresa en USD (base de empresas).", valores: "Número (USD) · vacío = sin dato en la base" },
+      { header: "ANIO_CONSTITUCION", dato: "anio_constitucion", formato: "numero", descripcion: "Año de constitución de la empresa (base de empresas).", valores: "Año (AAAA) · vacío = sin dato en la base" },
+      { header: "EXPORTA", dato: "exporta", formato: "si_no", descripcion: "La empresa exporta (base de empresas).", valores: "1 = sí exporta · 0 = no exporta · vacío = sin dato en la base" },
     ],
   },
 
