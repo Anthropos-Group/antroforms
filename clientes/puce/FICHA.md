@@ -68,6 +68,26 @@ Carga: `TENANT=puce node scripts/cargar-empresas.js --base=<archivo>` (simula; `
 
 Las respuestas de la encuesta **no** van a Twenty.
 
+## Exportación para el analista (registro final y perfil de empresa) — 04/12/2026
+
+Pedido del analista de la PUCE. En el Excel de respuestas (Reportes y exportación):
+
+- **REGISTRO_FINAL** (1/0): cada fila es una gestión y una empresa puede tener varias; el 1
+  marca UNA fila por empresa: la encuesta completa (la más reciente si hubiera dos) o, si no
+  hay, la última gestión. Se calcula sobre todas las gestiones del estudio (no solo las del
+  filtro). Hoja **«Registro final»** con solo esas filas (una por empresa). Está en el diccionario.
+- **Perfil para el análisis multigrupo**: EMPLEADOS, VENTAS_ANUALES (USD), ANIO_CONSTITUCION y
+  EXPORTA (1/0). El tamaño categórico ya existe: columna TIPO DE EMPRESA (GRANDE / MEDIANA, de
+  TAMANO). La base de Strattos del 26/11 **no** trae empleados, ventas, año ni exportación:
+  las columnas salen vacías hasta que el gestor de la base los entregue.
+  - Campos en Twenty (`esquemaTwenty`): `empleados`, `ventasAnuales`, `anioConstitucion`
+    (NUMBER) y `exporta` (TEXT SI/NO). Crearlos: `TENANT=puce node scripts/twenty-esquema.js --aplicar`.
+  - Carga: `TENANT=puce node scripts/cargar-empresas.js --base=<archivo> --solo-perfil`
+    (simula; `--aplicar` actualiza). Busca cada empresa por CODIGO_EMPRESA (o RUC) y solo
+    escribe esos cuatro campos: no crea empresas ni toca estados, intentos ni gestiones.
+    Acepta variantes de nombre de columna (NUMERO DE EMPLEADOS, VENTAS, INGRESOS, AÑO DE
+    CONSTITUCION, FECHA DE CONSTITUCION, EXPORTA, EXPORTADORA…; ver `ALIAS` en lib/empresas.js).
+
 ## Estados de gestión
 
 PENDIENTE · PRIMERA_LLAMADA · CORREO_ENVIADO · ESPERANDO_CORREO · WHATSAPP_ENVIADO ·
