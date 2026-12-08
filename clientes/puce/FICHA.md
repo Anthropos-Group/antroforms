@@ -88,6 +88,24 @@ Pedido del analista de la PUCE. En el Excel de respuestas (Reportes y exportaci�
     Acepta variantes de nombre de columna (NUMERO DE EMPLEADOS, VENTAS, INGRESOS, AÑO DE
     CONSTITUCION, FECHA DE CONSTITUCION, EXPORTA, EXPORTADORA…; ver `ALIAS` en lib/empresas.js).
 
+## Campaña masiva por enlace (base «Contactos corporativos») — 08/12/2026
+
+Base de Strattos con 1.106 contactos corporativos (cédula, nombre, cargo, correo, celular) de
+411 empresas, todas ya cargadas en Twenty (cruce por RUC). La base NO se sube al repositorio.
+
+- **Un enlace por empresa**, el mismo para todos sus contactos (es una sola encuesta por empresa):
+  `POST /api/campana/enlaces` con `{ rucs: [...] }` o `{ codigos: [...] }` (Bearer `CRON_SECRET`
+  o sesión de administrador). No registra gestiones ni cambia estados; si la empresa ya tenía un
+  enlace activo lo reutiliza; las que ya respondieron no reciben enlace. Vigencia: 45 días
+  (`enlaceAutoadministrado.campana`). Las encuestas que lleguen quedan a nombre del encuestador
+  interno «Campaña masiva (enlace)» (inactivo: no inicia sesión; aparece en la productividad).
+- **Respondiendo por enlace**: cuando el encuestado firma el consentimiento o guarda su primera
+  respuesta, la empresa pasa a `RESPONDIENDO_ENLACE` («Respondiendo por enlace (no llamar)») en la
+  app y en Twenty y sale de la lista de llamadas (`estadosExcluidos`). Si se queda a medias y hay
+  que recordarle, se cambia el estado en Twenty (p. ej. a PARCIAL) y vuelve a la lista.
+- Twenty: `urlEncuesta` (URL de la encuesta) y `contactosCampana` (nombre · cargo · correo ·
+  celular de los contactos de la base; sin cédula).
+
 ## Estados de gestión
 
 PENDIENTE · PRIMERA_LLAMADA · CORREO_ENVIADO · ESPERANDO_CORREO · WHATSAPP_ENVIADO ·
