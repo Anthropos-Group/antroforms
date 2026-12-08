@@ -148,6 +148,7 @@ module.exports = {
         ["WHATSAPP_ENVIADO", "WhatsApp enviado", "green"],
         ["ENLACE_ENVIADO", "Enlace enviado (lo llena el encuestado)", "purple"],
         ["RESPONDIENDO_ENLACE", "Respondiendo por enlace (no llamar)", "purple"],
+        ["SOLICITA_CITA", "Solicitó cita desde el correo (llamar)", "orange"],
         ["CITA", "Cita agendada", "blue"],
         ["PARCIAL", "Parcial", "yellow"],
         ["NO_CONTACTO", "No contacto", "orange"],
@@ -234,6 +235,9 @@ module.exports = {
     // Al firmar el consentimiento o guardar la primera respuesta, la empresa pasa a
     // este estado (app y Twenty) y sale de la lista de llamadas.
     estadoEnCurso: "RESPONDIENDO_ENLACE",
+    // Botón «Agendar cita» del correo (/cita/<token>): la empresa pasa a este estado y
+    // sigue en la lista de llamadas para que la contacten (no pisa una cita agendada).
+    estadoCitaSolicitada: "SOLICITA_CITA",
     // Campaña masiva (POST /api/campana/enlaces): un enlace por empresa, sin gestión;
     // las encuestas que lleguen quedan a nombre de este encuestador interno.
     campana: { encuestador: "Campaña masiva (enlace)", diasVigencia: 45 },
