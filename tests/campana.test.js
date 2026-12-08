@@ -1,0 +1,101 @@
+// PUCE: enlaces para la campaña masiva y estado «respondiendo por enlace».
+process.env.TENANT = "puce";
+process.env.ADMIN_SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || "secreto-de-prueba-para-enlaces-1234567890";
+delete process.env.TWENTY_API_URL;
+delete process.env.TWENTY_API_KEY;
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { crearEnlacesCampana, marcarEnCurso, cifrar, huella } = require("../lib/enlaces");
+const { tenant } = require("../lib/tenant");
+
+// Base de datos simulada con lo justo para estas funciones.
+function baseFalsa({ empresas, enlacesActivos = {}, encuestadores = [], statusInicial = {} }) {
+  const db = { insertados: [], encuestadores: [...encuestadores], status: { ...statusInicial } };
+  db.query = async (sql, params = []) => {
+    if (/from cuestionarios where activo/.test(sql)) return { rows: [{ id: "cu1" }] };
+    if (/from preguntas where cuestionario_id/.test(sql)) return { rows: [] };
+    if (/from encuestadores where lower\(nombre\)/.test(sql)) return { rows: db.encuestadores.filter((e) => e.nombre.toLowerCase() === params[0].toLowerCase()) };
+    if (/insert into encuestadores/.test(sql)) {
+      const e = { id: "enc-campana", nombre: params[0], activo: false };
+      db.encuestadores.push(e);
+      return { rows: [e] };
+    }
+    if (/from clientes_cache c/.test(sql)) {
+      return { rows: empresas.filter((e) => params[0].includes(e.ruc) || params[1].includes(String(e.codigo_cliente).toUpperCase())) };
+    }
+    if (/from enlaces l left join encuestadores/.test(sql)) return { rows: enlacesActivos[params[0]] ? [enlacesActivos[params[0]]] : [] };
+    if (/from encuestas e where e.cliente_twenty_id/.test(sql)) return { rows: [] };
+    if (/insert into enlaces/.test(sql)) {
+      db.insertados.push(params);
+      return { rows: [] };
+    }
+    if (/update clientes_cache set status/.test(sql)) {
+      const actual = String(db.status[params[0]] || "").toUpperCase();
+      if (params[2].includes(actual)) return { rows: [] };
+      db.status[params[0]] = params[1];
+      return { rows: [{ id_twenty: params[0] }] };
+    }
+    throw new Error(`consulta inesperada: ${sql}`);
+  };
+  return db;
+}
+
+const empresas = [
+  { id_twenty: "t1", codigo_cliente: "EMP-1790004724001", nombre: "ACERO S.A.", ruc: "1790004724001", completa: false },
+  { id_twenty: "t2", codigo_cliente: "EMP-1791881222001", nombre: "OTRA S.A.", ruc: "1791881222001", completa: false },
+  { id_twenty: "t3", codigo_cliente: "EMP-0990000000001", nombre: "YA RESPONDIÓ", ruc: "0990000000001", completa: true },
+];
+
+test("campaña: un enlace por empresa, reutiliza el activo, omite las completas y no registra gestiones", async () => {
+  const tokenViejo = "tokenViejoDePrueba_abcdefghijklmnop";
+  const db = baseFalsa({ empresas, enlacesActivos: { t2: { token_cifrado: cifrar(tokenViejo) } } });
+  const r = await crearEnlacesCampana(db, {
+    // RUC repetido (dos contactos de la misma empresa), sin el 0 inicial y uno que no existe.
+    rucs: ["1790004724001", "1790004724001", "1791881222001", "990000000001", "1799999999001"],
+  });
+  assert.equal(r.status, 200);
+  const porRuc = Object.fromEntries(r.body.enlaces.map((e) => [e.ruc, e]));
+  assert.equal(r.body.enlaces.length, 4, "los RUC repetidos se piden una vez");
+  assert.match(porRuc["1790004724001"].url, /^https:\/\/encuestas-puce\.aiagentrevenue\.online\/e\/[A-Za-z0-9_-]{32}$/);
+  assert.equal(porRuc["1790004724001"].estado, "nuevo");
+  assert.equal(porRuc["1791881222001"].url, `https://encuestas-puce.aiagentrevenue.online/e/${tokenViejo}`);
+  assert.equal(porRuc["1791881222001"].estado, "existente");
+  assert.equal(porRuc["0990000000001"].estado, "completa");
+  assert.equal(porRuc["0990000000001"].url, null);
+  assert.equal(porRuc["1799999999001"].estado, "no_encontrada");
+  assert.deepEqual(r.body.resumen, { nuevo: 1, existente: 1, completa: 1, no_encontrada: 1 });
+  // Un solo enlace nuevo, a nombre del encuestador interno (inactivo) y con 45 días.
+  assert.equal(db.insertados.length, 1);
+  const [hash, , cliente, encuestador, , , dias] = db.insertados[0];
+  assert.equal(hash, huella(porRuc["1790004724001"].url.split("/e/")[1]), "el token se guarda solo como huella");
+  assert.equal(cliente, "t1");
+  assert.equal(encuestador, "enc-campana");
+  assert.equal(dias, 45);
+  assert.deepEqual(db.encuestadores.map((e) => [e.nombre, e.activo]), [["Campaña masiva (enlace)", false]]);
+});
+
+test("campaña: también por código y con el encuestador interno ya creado", async () => {
+  const db = baseFalsa({ empresas, encuestadores: [{ id: "enc-existe", nombre: "Campaña masiva (enlace)" }] });
+  const r = await crearEnlacesCampana(db, { codigos: ["emp-1790004724001"] });
+  assert.equal(r.body.enlaces[0].estado, "nuevo");
+  assert.equal(db.insertados[0][3], "enc-existe");
+  assert.equal((await crearEnlacesCampana(db, {})).status, 400);
+});
+
+test("respondiendo por enlace: cambia el estado una vez y no pisa una encuesta completa", async () => {
+  const db = baseFalsa({ empresas, statusInicial: { t1: "PENDIENTE", t2: "COMPLETA" } });
+  await marcarEnCurso(db, "t1");
+  assert.equal(db.status.t1, "RESPONDIENDO_ENLACE");
+  await marcarEnCurso(db, "t1"); // ya estaba: no hace nada
+  await marcarEnCurso(db, "t2");
+  assert.equal(db.status.t2, "COMPLETA");
+});
+
+test("configuración PUCE: estado en Twenty, fuera de la lista de llamadas y campos de la campaña", () => {
+  const t = tenant("puce");
+  assert.ok(t.twenty.estadosExcluidos.includes("RESPONDIENDO_ENLACE"));
+  const estado = t.esquemaTwenty.find((c) => c.name === "estadoGestion");
+  assert.ok(estado.opciones.some(([v]) => v === "RESPONDIENDO_ENLACE"));
+  for (const campo of ["urlEncuesta", "contactosCampana"]) assert.ok(t.esquemaTwenty.some((c) => c.name === campo), campo);
+  for (const otro of ["edimca", "coop23dejulio"]) assert.ok(!tenant(otro).enlaceAutoadministrado, otro);
+});

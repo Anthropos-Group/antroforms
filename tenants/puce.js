@@ -84,7 +84,8 @@ module.exports = {
       informante_no_autorizado: "INFORMANTE_NO_AUTORIZADO",
       fuera_universo: "FUERA_UNIVERSO",
     },
-    estadosExcluidos: ["RECHAZO", "NO_INTERESADO", "NUMERO_INCORRECTO", "FUERA_UNIVERSO", "COMPLETA"],
+    // RESPONDIENDO_ENLACE: el encuestado ya empezó la encuesta por su enlace (no se le llama).
+    estadosExcluidos: ["RECHAZO", "NO_INTERESADO", "NUMERO_INCORRECTO", "FUERA_UNIVERSO", "COMPLETA", "RESPONDIENDO_ENLACE"],
     limpieza: {
       texto: ["razonSocial", "tipoEmpresa", "ciudad", "sector"],
       telefono: ["celular", "telefono2", "whatsapp"],
@@ -115,6 +116,9 @@ module.exports = {
     { name: "origenBase", label: "Origen de la base", type: "TEXT", icon: "IconDatabase" },
     { name: "representanteLegal", label: "Representante legal", type: "TEXT", icon: "IconUserStar" },
     { name: "sitioWeb", label: "Sitio web", type: "TEXT", icon: "IconWorld" },
+    // Campaña masiva por enlace (base «Contactos corporativos», 12/2026).
+    { name: "urlEncuesta", label: "URL de la encuesta", type: "TEXT", icon: "IconLink" },
+    { name: "contactosCampana", label: "Contactos de la campaña", type: "TEXT", icon: "IconAddressBook" },
     // Perfil de la empresa para el análisis multigrupo (pedido del analista).
     { name: "empleados", label: "Número de empleados", type: "NUMBER", icon: "IconUsers" },
     { name: "ventasAnuales", label: "Ventas anuales (USD)", type: "NUMBER", icon: "IconCurrencyDollar" },
@@ -143,6 +147,7 @@ module.exports = {
         ["ESPERANDO_CORREO", "Esperando respuesta de correo", "turquoise"],
         ["WHATSAPP_ENVIADO", "WhatsApp enviado", "green"],
         ["ENLACE_ENVIADO", "Enlace enviado (lo llena el encuestado)", "purple"],
+        ["RESPONDIENDO_ENLACE", "Respondiendo por enlace (no llamar)", "purple"],
         ["CITA", "Cita agendada", "blue"],
         ["PARCIAL", "Parcial", "yellow"],
         ["NO_CONTACTO", "No contacto", "orange"],
@@ -226,6 +231,12 @@ module.exports = {
       "Estimado/a: le saluda STRATTOS, empresa contratada por la Pontificia Universidad Católica del Ecuador (PUCE) para el estudio «Capacidades organizacionales para la transformación competitiva de la industria manufacturera». Le compartimos el enlace para responder la encuesta cuando le resulte conveniente (toma entre 45 y 60 minutos; su avance se guarda y puede continuar después con el mismo enlace): {{ENLACE}} · Para verificar el estudio: iarueda@puce.edu.ec. ¡Muchas gracias!",
     // Respuestas que pone el sistema al enviarla por enlace (no se le muestran).
     respuestasFijas: { CANAL: "ENLACE", GESTION: "RESPONDE" },
+    // Al firmar el consentimiento o guardar la primera respuesta, la empresa pasa a
+    // este estado (app y Twenty) y sale de la lista de llamadas.
+    estadoEnCurso: "RESPONDIENDO_ENLACE",
+    // Campaña masiva (POST /api/campana/enlaces): un enlace por empresa, sin gestión;
+    // las encuestas que lleguen quedan a nombre de este encuestador interno.
+    campana: { encuestador: "Campaña masiva (enlace)", diasVigencia: 45 },
   },
   // Envío del enlace desde los canales oficiales de STRATTOS (lib/envios.js, vía n8n):
   // WhatsApp por API con plantilla aprobada por Meta y correo desde info@aiagentrevenue.online
