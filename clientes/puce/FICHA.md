@@ -103,6 +103,12 @@ Base de Strattos con 1.106 contactos corporativos (cédula, nombre, cargo, corre
   respuesta, la empresa pasa a `RESPONDIENDO_ENLACE` («Respondiendo por enlace (no llamar)») en la
   app y en Twenty y sale de la lista de llamadas (`estadosExcluidos`). Si se queda a medias y hay
   que recordarle, se cambia el estado en Twenty (p. ej. a PARCIAL) y vuelve a la lista.
+- **Agendar cita desde el correo**: botón «Agendar cita» → `/cita/<token>` (mismo token que la
+  encuesta: `https://encuestas-puce.aiagentrevenue.online/cita/<token>`). La página agradece
+  («un agente se contactará con usted») y registra la solicitud por POST (los antivirus de correo
+  que abren enlaces con GET no la disparan): `enlaces.cita_solicitada_en` y la empresa pasa a
+  `SOLICITA_CITA` («Solicitó cita desde el correo (llamar)»), que SIGUE en la lista de llamadas.
+  No pisa una cita ya agendada (CITA) ni una encuesta completa.
 - Twenty: `urlEncuesta` (URL de la encuesta) y `contactosCampana` (nombre · cargo · correo ·
   celular de los contactos de la base; sin cédula).
 

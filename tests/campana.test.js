@@ -99,3 +99,37 @@ test("configuración PUCE: estado en Twenty, fuera de la lista de llamadas y cam
   for (const campo of ["urlEncuesta", "contactosCampana"]) assert.ok(t.esquemaTwenty.some((c) => c.name === campo), campo);
   for (const otro of ["edimca", "coop23dejulio"]) assert.ok(!tenant(otro).enlaceAutoadministrado, otro);
 });
+
+test("agendar cita desde el correo: registra la solicitud y cambia el estado sin pisar una cita ni una completa", async () => {
+  const { solicitarCitaPublico, cifrar: cif } = require("../lib/enlaces");
+  const futuro = new Date(Date.now() + 864e5).toISOString();
+  const enlaces = {
+    [huella("tokenEmpresaUno_abcdefghijklmnopqr")]: { id: "l1", cliente_twenty_id: "t1", empresa: "ACERO S.A.", vence_en: futuro },
+    [huella("tokenEmpresaDos_abcdefghijklmnopqr")]: { id: "l2", cliente_twenty_id: "t2", empresa: "OTRA S.A.", vence_en: futuro },
+    [huella("tokenYaRespondio_abcdefghijklmnopq")]: { id: "l3", cliente_twenty_id: "t3", empresa: "LISTA", vence_en: futuro, enviado_en: new Date() },
+  };
+  const db = baseFalsa({ empresas, statusInicial: { t1: "PENDIENTE", t2: "CITA" } });
+  const marcadas = [];
+  const query = db.query;
+  db.query = async (sql, params = []) => {
+    if (/from enlaces l join clientes_cache c/.test(sql)) return { rows: enlaces[params[0]] ? [enlaces[params[0]]] : [] };
+    if (/set cita_solicitada_en/.test(sql)) {
+      marcadas.push(params[0]);
+      return { rows: [] };
+    }
+    return query(sql, params);
+  };
+  const r1 = await solicitarCitaPublico(db, "tokenEmpresaUno_abcdefghijklmnopqr");
+  assert.equal(r1.body.estado, "registrada");
+  assert.equal(r1.body.encuesta, "/e/tokenEmpresaUno_abcdefghijklmnopqr", "se ofrece responder ahora");
+  assert.equal(db.status.t1, "SOLICITA_CITA");
+  await solicitarCitaPublico(db, "tokenEmpresaDos_abcdefghijklmnopqr");
+  assert.equal(db.status.t2, "CITA", "una cita ya agendada no se pisa");
+  assert.deepEqual(marcadas, ["l1", "l2"], "la solicitud queda registrada para medirla");
+  assert.equal((await solicitarCitaPublico(db, "tokenYaRespondio_abcdefghijklmnopq")).body.estado, "ya_respondio");
+  assert.equal((await solicitarCitaPublico(db, "tokenQueNoExiste_abcdefghijklmnopq")).status, 404);
+  // Sigue en la lista de llamadas (no está entre los excluidos) y existe en Twenty.
+  const t = tenant("puce");
+  assert.ok(!t.twenty.estadosExcluidos.includes("SOLICITA_CITA"));
+  assert.ok(t.esquemaTwenty.find((c) => c.name === "estadoGestion").opciones.some(([v]) => v === "SOLICITA_CITA"));
+});
