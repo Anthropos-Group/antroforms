@@ -240,7 +240,9 @@ module.exports = {
     estadoCitaSolicitada: "SOLICITA_CITA",
     // Campaña masiva (POST /api/campana/enlaces): un enlace por empresa, sin gestión;
     // las encuestas que lleguen quedan a nombre de este encuestador interno.
-    campana: { encuestador: "Campaña masiva (enlace)", diasVigencia: 45 },
+    // citasConfirmadasDesde: desde aquí las citas se registran con el botón de
+    // confirmación (PR #65); las anteriores las disparaban los antivirus del correo.
+    campana: { encuestador: "Campaña masiva (enlace)", diasVigencia: 45, citasConfirmadasDesde: "2026-12-09T16:54:07Z" },
   },
   // Envío del enlace desde los canales oficiales de STRATTOS (lib/envios.js, vía n8n):
   // WhatsApp por API con plantilla aprobada por Meta y correo desde info@aiagentrevenue.online
