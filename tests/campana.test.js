@@ -172,3 +172,23 @@ test("agendar cita: abrir la página no registra nada y la solicitud no pisa a q
   await solicitarCitaPublico(db, "tokenRespondiendo_abcdefghijklmnopq");
   assert.equal(db.status.t2, "RESPONDIENDO_ENLACE");
 });
+
+test("reporte diario: bloque de la campaña solo con acciones de personas", async () => {
+  const { datosCampana, resumenReporte } = require("../lib/reporte-gestion");
+  let consulta;
+  const pool = {
+    query: async (sql, params) => {
+      consulta = { sql, params };
+      return { rows: [{ enlaces: 718, empezaron: 2, en_curso: 2, completas: 0, citas: 1, empezaron_ayer: 1, completas_ayer: 0, citas_ayer: 1, inicio: new Date("2026-12-08T22:00:48Z") }] };
+    },
+  };
+  const c = await datosCampana(pool);
+  assert.deepEqual(consulta.params, ["Campaña masiva (enlace)", "2026-12-09T16:54:07Z"], "citas solo desde el botón de confirmación");
+  assert.match(consulta.sql, /decision = 'AUTORIZA'/, "empezar = consentimiento firmado, no abrir el enlace");
+  assert.doesNotMatch(consulta.sql, /abierto_en/, "las aperturas (antivirus) no se cuentan");
+  const r = resumenReporte({ campana: c, ciudades: [], productividad: [], totales: { llamadas: 0, efectivas: 0, encuestadores: 0, inicio: null } });
+  assert.deepEqual(
+    { ...r.campana, inicio: undefined },
+    { enlaces: 718, empezaron: 2, en_curso: 2, completas: 0, citas_confirmadas: 1, ayer: { empezaron: 1, completas: 0, citas_confirmadas: 1 }, inicio: undefined }
+  );
+});
