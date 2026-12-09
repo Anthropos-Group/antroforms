@@ -133,3 +133,16 @@ test("agendar cita desde el correo: registra la solicitud y cambia el estado sin
   assert.ok(!t.twenty.estadosExcluidos.includes("SOLICITA_CITA"));
   assert.ok(t.esquemaTwenty.find((c) => c.name === "estadoGestion").opciones.some(([v]) => v === "SOLICITA_CITA"));
 });
+
+test("abrir la encuesta no cuenta como «respondiendo»: solo lo que la persona cambia", () => {
+  const { respuestasNuevas } = require("../lib/enlaces");
+  const preguntas = require("../tenants/puce.cuestionario").preguntas.map((p, i) => ({ ...p, id: `p${i}` }));
+  // Lo que guarda la página al abrirse (lo que vieron los antivirus del correo).
+  const automatico = { CANAL: "ENLACE", GESTION: "RESPONDE", ENC_NOMBRE: "Juan Carlos Test" };
+  assert.deepEqual(respuestasNuevas(preguntas, {}, automatico), []);
+  // Lo que venía de una llamada a medias tampoco es nuevo.
+  const deLaLlamada = { LM01_01: { calificacion: 5 } };
+  assert.deepEqual(respuestasNuevas(preguntas, deLaLlamada, { ...automatico, ...deLaLlamada }), []);
+  // Una respuesta nueva o cambiada sí.
+  assert.deepEqual(respuestasNuevas(preguntas, deLaLlamada, { ...automatico, LM01_01: { calificacion: 6 }, LM01_02: { calificacion: 3 } }), ["LM01_01", "LM01_02"]);
+});
