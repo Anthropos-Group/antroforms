@@ -146,3 +146,29 @@ test("abrir la encuesta no cuenta como «respondiendo»: solo lo que la persona 
   // Una respuesta nueva o cambiada sí.
   assert.deepEqual(respuestasNuevas(preguntas, deLaLlamada, { ...automatico, LM01_01: { calificacion: 6 }, LM01_02: { calificacion: 3 } }), ["LM01_01", "LM01_02"]);
 });
+
+test("agendar cita: abrir la página no registra nada y la solicitud no pisa a quien ya está respondiendo", async () => {
+  const { solicitarCitaPublico, infoCitaPublico } = require("../lib/enlaces");
+  const futuro = new Date(Date.now() + 864e5).toISOString();
+  const enlaces = {
+    [huella("tokenAntivirus_abcdefghijklmnopqrst")]: { id: "l1", cliente_twenty_id: "t1", empresa: "ACERO S.A.", vence_en: futuro },
+    [huella("tokenRespondiendo_abcdefghijklmnopq")]: { id: "l2", cliente_twenty_id: "t2", empresa: "OTRA S.A.", vence_en: futuro },
+  };
+  const db = baseFalsa({ empresas, statusInicial: { t1: "PENDIENTE", t2: "RESPONDIENDO_ENLACE" } });
+  const escrituras = [];
+  const query = db.query;
+  db.query = async (sql, params = []) => {
+    if (/from enlaces l join clientes_cache c/.test(sql)) return { rows: enlaces[params[0]] ? [enlaces[params[0]]] : [] };
+    if (/^\s*(update|insert)/i.test(sql)) escrituras.push(sql);
+    if (/set cita_solicitada_en/.test(sql)) return { rows: [] };
+    return query(sql, params);
+  };
+  // Lo que hace un antivirus (o la persona) al abrir la página: solo consulta.
+  const info = await infoCitaPublico(db, "tokenAntivirus_abcdefghijklmnopqrst");
+  assert.equal(info.body.estado, "por_confirmar");
+  assert.deepEqual(escrituras, [], "abrir la página no escribe nada");
+  assert.equal(db.status.t1, "PENDIENTE");
+  // Quien ya está respondiendo por enlace no pasa a «solicitó cita».
+  await solicitarCitaPublico(db, "tokenRespondiendo_abcdefghijklmnopq");
+  assert.equal(db.status.t2, "RESPONDIENDO_ENLACE");
+});
