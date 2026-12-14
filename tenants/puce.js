@@ -85,7 +85,8 @@ module.exports = {
       fuera_universo: "FUERA_UNIVERSO",
     },
     // RESPONDIENDO_ENLACE: el encuestado ya empezó la encuesta por su enlace (no se le llama).
-    estadosExcluidos: ["RECHAZO", "NO_INTERESADO", "NUMERO_INCORRECTO", "FUERA_UNIVERSO", "COMPLETA", "RESPONDIENDO_ENLACE"],
+    // LIMITE_INTENTOS: ya tiene los 6 intentos que permite el estudio (limiteIntentos).
+    estadosExcluidos: ["RECHAZO", "NO_INTERESADO", "NUMERO_INCORRECTO", "FUERA_UNIVERSO", "COMPLETA", "RESPONDIENDO_ENLACE", "LIMITE_INTENTOS"],
     limpieza: {
       texto: ["razonSocial", "tipoEmpresa", "ciudad", "sector"],
       telefono: ["celular", "telefono2", "whatsapp"],
@@ -136,6 +137,8 @@ module.exports = {
     { name: "encuestadoTelefono", label: "Encuestado: teléfono", type: "TEXT", icon: "IconPhone" },
     { name: "consentimiento", label: "Consentimiento firmado", type: "TEXT", icon: "IconSignature" },
     { name: "intentosContacto", label: "Intentos de contacto", type: "NUMBER", icon: "IconPhoneCall" },
+    // Cada intento con fecha, hora, resultado y encuestadora (limiteIntentos).
+    ...[1, 2, 3, 4, 5, 6].map((n) => ({ name: `intento${n}`, label: `Intento ${n}`, type: "TEXT", icon: "IconPhoneCall" })),
     {
       name: "estadoGestion", label: "Estado de gestión", type: "SELECT", icon: "IconProgressCheck",
       defaultValue: "'PENDIENTE'",
@@ -159,6 +162,7 @@ module.exports = {
         ["NUMERO_INCORRECTO", "Número / correo incorrecto", "pink"],
         ["INFORMANTE_NO_AUTORIZADO", "Informante no autorizado", "purple"],
         ["FUERA_UNIVERSO", "Fuera del universo", "sky"],
+        ["LIMITE_INTENTOS", "Límite de 6 intentos alcanzado", "gray"],
       ],
     },
   ],
@@ -296,6 +300,10 @@ module.exports = {
     // que se cumplió con enviar la carta. Sigue en la lista de llamadas.
     estadoEnviada: "CARTA_ENVIADA",
   },
+  // Pedido de la PUCE: máximo 6 intentos por empresa, cada uno registrado con fecha y
+  // hora (base de datos y Twenty: campos intento1…intento6). Al 6.º sin encuesta
+  // completa, la empresa pasa a LIMITE_INTENTOS y no se registran más (lib/intentos.js).
+  limiteIntentos: { maximo: 6, estado: "LIMITE_INTENTOS", campoTwenty: "intento" },
   // Empresas de prueba: no cuentan en reportes ni métricas (código que empieza así).
   prefijoPrueba: "EMP-TEST-",
 
