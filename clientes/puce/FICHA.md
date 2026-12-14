@@ -135,6 +135,20 @@ Decanato FEGE-PUCE (DFEGE-1200-2026, PDF escaneado, documento dirigido a las emp
 - **Empresas de prueba**: código `EMP-TEST-…` (`prefijoPrueba`) no cuentan en el reporte diario,
   el Excel de gestión, la exportación de respuestas ni las métricas de la campaña.
 
+## Límite de 6 intentos por empresa — 14/12/2026
+
+Pedido de la PUCE: máximo **6 intentos** por empresa, cada uno registrado con fecha y hora.
+
+- Intento = cada gestión que registra una encuestadora (llamada, WhatsApp, correo, enlace). No
+  cuenta la encuesta que el encuestado envía por su enlace (esa siempre se recibe).
+- Registro: en la base (tabla `encuestas`: fecha, hora, resultado, encuestadora) y en Twenty, campos
+  **«Intento 1» … «Intento 6»** («14/12/2026, 4:18 p. m. · No contesta · Ambar Arauz»), además de
+  «Intentos de contacto».
+- Al 6.º intento sin encuesta completa la empresa pasa a **`LIMITE_INTENTOS`** («Límite de 6
+  intentos alcanzado»): sale de la lista de llamadas y el sistema rechaza un 7.º intento. No pisa
+  una encuesta completa ni un resultado que ya saca de la lista (rechazo, no interesado…).
+- Configuración: `limiteIntentos` en tenants/puce.js; lógica en lib/intentos.js.
+
 ## Estados de gestión
 
 PENDIENTE · PRIMERA_LLAMADA · CORREO_ENVIADO · ESPERANDO_CORREO · WHATSAPP_ENVIADO ·
