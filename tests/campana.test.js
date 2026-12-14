@@ -206,6 +206,7 @@ test("carta del decanato: solo por correo, con el PDF adjunto, y encuesta + cart
 
   const tokenEncuesta = "tokenEncuestaCarta_abcdefghijklmnop";
   let conEnlace = false;
+  let statusEmpresa = "PENDIENTE";
   const insertados = [];
   const pool = {
     query: async (sql, params = []) => {
@@ -218,6 +219,12 @@ test("carta del decanato: solo por correo, con el PDF adjunto, y encuesta + cart
         return { rows: [{ id: `env${insertados.length}` }] };
       }
       if (/update envios set estado/.test(sql)) return { rows: [] };
+      if (/update clientes_cache set status/.test(sql)) {
+        // [cliente, estado nuevo, estados que no se pisan]
+        if (params[2].includes(statusEmpresa)) return { rows: [] };
+        statusEmpresa = params[1];
+        return { rows: [{ id_twenty: params[0] }] };
+      }
       throw new Error(`consulta inesperada: ${sql}`);
     },
   };
@@ -254,6 +261,18 @@ test("carta del decanato: solo por correo, con el PDF adjunto, y encuesta + cart
     const r3 = await enviarEnlace(pool, { ...base, tipo: "encuesta" });
     assert.equal(r3.status, 201);
     assert.equal(enviados[2].body.carta, null);
+    // Enviar la carta deja la empresa en «Carta enviada» (sigue en la lista de llamadas).
+    assert.equal(statusEmpresa, "CARTA_ENVIADA");
+    assert.ok(!t.twenty.estadosExcluidos.includes("CARTA_ENVIADA"));
+    const opciones = t.esquemaTwenty.find((c) => c.name === "estadoGestion").opciones.map(([v]) => v);
+    assert.equal(opciones.indexOf("CARTA_ENVIADA"), 3, "cuarta en la lista de estados");
+    // No pisa a quien ya está respondiendo por enlace (ni una encuesta completa).
+    statusEmpresa = "RESPONDIENDO_ENLACE";
+    await enviarEnlace(pool, { ...base, tipo: "carta" });
+    assert.equal(statusEmpresa, "RESPONDIENDO_ENLACE");
+    statusEmpresa = "COMPLETA";
+    await enviarEnlace(pool, { ...base, tipo: "encuesta_carta" });
+    assert.equal(statusEmpresa, "COMPLETA");
   } finally {
     global.fetch = fetchOriginal;
   }
