@@ -269,12 +269,31 @@ module.exports = {
       asuntos: {
         encuesta: "Invitación PUCE – Estudio sobre empresas manufactureras de Pichincha",
         consentimiento: "Consentimiento informado – Estudio PUCE sobre empresas manufactureras",
+        carta: "Carta del Decanato FEGE-PUCE – Invitación al proyecto de investigación",
+        encuesta_carta: "Invitación PUCE y carta del Decanato – Estudio sobre empresas manufactureras",
+      },
+      // Carta del Decanato (cartaPresentacion): va adjunta y con enlace en el texto.
+      mensajes: {
+        carta:
+          "Estimado/a: le saluda STRATTOS, empresa contratada por la Pontificia Universidad Católica del Ecuador (PUCE) para el estudio «Capacidades organizacionales para la transformación competitiva de la industria manufacturera». Adjuntamos la carta de presentación del Decanato de la Facultad de Economía y Gestión Empresarial (FEGE-PUCE), que también puede ver en este enlace: {{ENLACE}} · Para verificar el estudio: iarueda@puce.edu.ec · 099 837 3257. ¡Muchas gracias!",
+        encuesta_carta:
+          "Estimado/a: le saluda STRATTOS, empresa contratada por la Pontificia Universidad Católica del Ecuador (PUCE) para el estudio «Capacidades organizacionales para la transformación competitiva de la industria manufacturera». Adjuntamos la carta de presentación del Decanato de la FEGE-PUCE ({{CARTA}}) y le compartimos el enlace para responder la encuesta cuando le resulte conveniente (toma entre 45 y 60 minutos; su avance se guarda y puede continuar después con el mismo enlace): {{ENLACE}} · Para verificar el estudio: iarueda@puce.edu.ec · 099 837 3257. ¡Muchas gracias!",
       },
       mensajeConsentimiento:
         "Estimado/a: le saluda STRATTOS, empresa contratada por la Pontificia Universidad Católica del Ecuador (PUCE) para el estudio «Capacidades organizacionales para la transformación competitiva de la industria manufacturera». Antes de iniciar la encuesta, le pedimos registrar su consentimiento informado (nombre y cédula) en este enlace: {{ENLACE}} · Para verificar el estudio: iarueda@puce.edu.ec. ¡Muchas gracias!",
     },
   },
   metaPorGrupo: false,
+
+  // Carta de presentación del Decanato FEGE-PUCE (PDF escaneado, documento institucional
+  // dirigido a las empresas: se publica tal cual). Se sirve en /carta solo en este sitio y
+  // se envía por correo desde el menú «Enviar» del encuestador (carta o encuesta + carta).
+  cartaPresentacion: {
+    archivo: "documentos/puce_carta_decanato_DFEGE-1200-2026.pdf",
+    nombre: "Carta Decanato FEGE-PUCE - Invitacion proyecto de investigacion (DFEGE-1200-2026).pdf",
+  },
+  // Empresas de prueba: no cuentan en reportes ni métricas (código que empieza así).
+  prefijoPrueba: "EMP-TEST-",
 
   // 0002 carga el cuestionario de EDIMCA: aquí el cuestionario es otro.
   migracionesOmitidas: ["0002_seed_cuestionario_edimca.sql"],
