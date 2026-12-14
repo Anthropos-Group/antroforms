@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { getPool } from "../../../lib/db";
 import { esUUID, errorJson, leerJson, conErrores } from "../../../lib/http";
 import { enviarEnlace, enviosDeEmpresa, configEnvios } from "../../../lib/envios";
@@ -24,5 +24,7 @@ export const POST = conErrores("POST /api/envios", async (request) => {
   const body = await leerJson(request);
   if (!body || !esUUID(body.cliente_twenty_id) || !esUUID(body.encuestador_id)) return errorJson("Faltan datos del envío");
   const r = await enviarEnlace(getPool(), body, { origen: origenDe(request) });
+  // Cambio de estado hacia Twenty (p. ej. «Carta enviada»), después de responder.
+  if (r.despues) after(r.despues);
   return NextResponse.json(r.body, { status: r.status });
 });

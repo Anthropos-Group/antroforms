@@ -143,6 +143,7 @@ module.exports = {
         ["PENDIENTE", "Pendiente", "gray"],
         ["COMPLETA", "Completa", "green"],
         ["PRIMERA_LLAMADA", "Primera llamada", "sky"],
+        ["CARTA_ENVIADA", "Carta del decanato enviada", "blue"],
         ["CORREO_ENVIADO", "Correo enviado", "turquoise"],
         ["ESPERANDO_CORREO", "Esperando respuesta de correo", "turquoise"],
         ["WHATSAPP_ENVIADO", "WhatsApp enviado", "green"],
@@ -291,6 +292,9 @@ module.exports = {
   cartaPresentacion: {
     archivo: "documentos/puce_carta_decanato_DFEGE-1200-2026.pdf",
     nombre: "Carta Decanato FEGE-PUCE - Invitacion proyecto de investigacion (DFEGE-1200-2026).pdf",
+    // Al enviarla (sola o con la encuesta) la empresa pasa a este estado: queda registrado
+    // que se cumplió con enviar la carta. Sigue en la lista de llamadas.
+    estadoEnviada: "CARTA_ENVIADA",
   },
   // Empresas de prueba: no cuentan en reportes ni métricas (código que empieza así).
   prefijoPrueba: "EMP-TEST-",

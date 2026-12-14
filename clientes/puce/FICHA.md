@@ -125,8 +125,13 @@ Decanato FEGE-PUCE (DFEGE-1200-2026, PDF escaneado, documento dirigido a las emp
 - **Menú «Enviar ▾»** en la pantalla del encuestador (reemplaza «Compartir enlace»): Encuesta ·
   Carta del decanato · Encuesta + carta. La carta va **solo por correo** (institucional, vía n8n
   «Antroforms PUCE > Envío de enlaces por correo»), con el PDF **adjunto** y el enlace en el texto.
-- Enviar la carta **no** es una gestión ni cambia el estado de la empresa (tabla `envios`, tipos
-  `carta` y `encuesta_carta`, migración 0023). «Encuesta + carta» necesita el enlace de la encuesta.
+- Enviar la carta **no** es una gestión (tabla `envios`, tipos `carta` y `encuesta_carta`,
+  migración 0023), pero la empresa pasa al estado **`CARTA_ENVIADA`** («Carta del decanato
+  enviada», 4.º en la lista de Twenty): queda registrado que se cumplió con enviarla. Sigue en la
+  lista de llamadas y no pisa `RESPONDIENDO_ENLACE` ni `COMPLETA`. «Encuesta + carta» necesita el
+  enlace de la encuesta.
+- Diseño del correo (n8n): el mismo del masivo de SendGrid (09/12): encuesta y encuesta + carta con
+  los botones «Responder encuesta» y «Agendar cita»; la carta sola con «Ver carta del Decanato».
 - **Empresas de prueba**: código `EMP-TEST-…` (`prefijoPrueba`) no cuentan en el reporte diario,
   el Excel de gestión, la exportación de respuestas ni las métricas de la campaña.
 
