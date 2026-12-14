@@ -116,6 +116,20 @@ Base de Strattos con 1.106 contactos corporativos (cédula, nombre, cargo, corre
 - Twenty: `urlEncuesta` (URL de la encuesta) y `contactosCampana` (nombre · cargo · correo ·
   celular de los contactos de la base; sin cédula).
 
+## Carta del Decanato y menú «Enviar» — 14/12/2026
+
+Las empresas pedían un respaldo institucional antes de responder. La carta de presentación del
+Decanato FEGE-PUCE (DFEGE-1200-2026, PDF escaneado, documento dirigido a las empresas) está en
+`tenants/documentos/` y la app la sirve tal cual en `https://encuestas-puce.aiagentrevenue.online/carta`.
+
+- **Menú «Enviar ▾»** en la pantalla del encuestador (reemplaza «Compartir enlace»): Encuesta ·
+  Carta del decanato · Encuesta + carta. La carta va **solo por correo** (institucional, vía n8n
+  «Antroforms PUCE > Envío de enlaces por correo»), con el PDF **adjunto** y el enlace en el texto.
+- Enviar la carta **no** es una gestión ni cambia el estado de la empresa (tabla `envios`, tipos
+  `carta` y `encuesta_carta`, migración 0023). «Encuesta + carta» necesita el enlace de la encuesta.
+- **Empresas de prueba**: código `EMP-TEST-…` (`prefijoPrueba`) no cuentan en el reporte diario,
+  el Excel de gestión, la exportación de respuestas ni las métricas de la campaña.
+
 ## Estados de gestión
 
 PENDIENTE · PRIMERA_LLAMADA · CORREO_ENVIADO · ESPERANDO_CORREO · WHATSAPP_ENVIADO ·

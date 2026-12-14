@@ -85,7 +85,8 @@ function Canal({ titulo, canal, opciones, enviando, onEnviar, pregunta, placehol
   );
 }
 
-export default function EnvioOficial({ envios, cliente, encuestadorId, tipo }) {
+// soloCorreo: envíos que van solo por correo (la carta de presentación, con el PDF adjunto).
+export default function EnvioOficial({ envios, cliente, encuestadorId, tipo, soloCorreo = false }) {
   const [enviando, setEnviando] = useState(null);
   const [aviso, setAviso] = useState(null);
   const [historial, setHistorial] = useState([]);
@@ -139,7 +140,7 @@ export default function EnvioOficial({ envios, cliente, encuestadorId, tipo }) {
 
   return (
     <div className="envio-oficial">
-      {envios.whatsapp && (
+      {envios.whatsapp && !soloCorreo && (
         <Canal
           titulo="WhatsApp de Strattos"
           canal="whatsapp"

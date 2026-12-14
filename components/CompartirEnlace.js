@@ -4,6 +4,10 @@
 // enlaceAutoadministrado): genera un enlace único para que el encuestado llene la
 // encuesta por su cuenta y lo comparte por WhatsApp, correo o SMS. Al generarlo, la
 // gestión queda registrada como «Enlace enviado» (lib/enlaces.js).
+//
+// Con carta de presentación (tenant.carta, p. ej. PUCE) es el menú «Enviar»: encuesta,
+// carta del decanato (solo la carta: no registra gestión ni cambia el estado) o
+// encuesta + carta en un solo correo.
 
 import { useEffect, useState } from "react";
 import EnvioOficial from "./EnvioOficial";
@@ -23,8 +27,17 @@ function whatsappDe(telefono) {
   return "";
 }
 
+const QUE_ENVIAR = [
+  ["encuesta", "Encuesta"],
+  ["carta", "Carta del decanato"],
+  ["encuesta_carta", "Encuesta + carta"],
+];
+
 export default function CompartirEnlace({ tenant, cliente, encuestadorId, cuestionarioId, respuestas, alRegistrar }) {
   const [abierto, setAbierto] = useState(false);
+  // Qué se envía (solo con carta de presentación y correo oficial).
+  const conCarta = Boolean(tenant.carta && tenant.envios?.correo);
+  const [que, setQue] = useState("encuesta");
   const [enlace, setEnlace] = useState(null);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
@@ -101,23 +114,56 @@ export default function CompartirEnlace({ tenant, cliente, encuestadorId, cuesti
         className={`btn${enlace ? " btn-primary" : ""}`}
         style={{ fontSize: 12, padding: "4px 10px" }}
         onClick={() => setAbierto(true)}
-        title="Enviar al encuestado un enlace para que llene la encuesta por su cuenta"
+        title={conCarta ? "Enviar al encuestado la encuesta, la carta del decanato o ambas" : "Enviar al encuestado un enlace para que llene la encuesta por su cuenta"}
       >
-        🔗 {enlace ? `Enlace enviado · ${enlace.avance}%` : "Compartir enlace"}
+        {conCarta
+          ? `📨 Enviar${enlace ? ` · enlace ${enlace.avance}%` : ""} ▾`
+          : `🔗 ${enlace ? `Enlace enviado · ${enlace.avance}%` : "Compartir enlace"}`}
       </button>
 
       {abierto && (
         <div className="modal-fondo" role="dialog" aria-modal="true" onClick={() => setAbierto(false)}>
           <div className="modal-caja" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-              <h3 style={{ margin: 0, fontSize: 17 }}>Compartir enlace de la encuesta</h3>
+              <h3 style={{ margin: 0, fontSize: 17 }}>{conCarta ? "Enviar" : "Compartir enlace de la encuesta"}</h3>
               <button type="button" className="btn" style={{ fontSize: 12, padding: "2px 10px" }} onClick={() => setAbierto(false)}>
                 Cerrar
               </button>
             </div>
+            {conCarta && (
+              <div className="compartir-botones" role="tablist" aria-label="Qué enviar" style={{ margin: "10px 0 4px" }}>
+                {QUE_ENVIAR.map(([valor, etiqueta]) => (
+                  <button
+                    key={valor}
+                    type="button"
+                    role="tab"
+                    aria-selected={que === valor}
+                    className={`btn${que === valor ? " btn-primary" : ""}`}
+                    onClick={() => setQue(valor)}
+                  >
+                    {etiqueta}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {que === "carta" && conCarta ? (
+              <>
+                <p style={{ fontSize: 13, color: "#475569", margin: "8px 0 14px" }}>
+                  Para <strong>{cliente?.nombre}</strong>. Se envía por correo la carta de presentación del Decanato (PDF adjunto y
+                  enlace para verla). No se registra como gestión ni cambia el estado de la empresa.{" "}
+                  <a href="/carta" target="_blank" rel="noreferrer">Ver la carta</a>
+                </p>
+                <EnvioOficial envios={tenant.envios} cliente={cliente} encuestadorId={encuestadorId} tipo="carta" soloCorreo />
+              </>
+            ) : (
+            <>
             <p style={{ fontSize: 13, color: "#475569", margin: "8px 0 14px" }}>
               Para <strong>{cliente?.nombre}</strong>. El encuestado llena la encuesta por su cuenta y puede continuarla
               después con el mismo enlace. Al enviarla, queda registrada a nombre de quien compartió el enlace.
+              {que === "encuesta_carta" && conCarta && (
+                <> Va en un solo correo con la carta del Decanato adjunta (<a href="/carta" target="_blank" rel="noreferrer">ver la carta</a>).</>
+              )}
             </p>
 
             {!enlace && (
@@ -143,7 +189,11 @@ export default function CompartirEnlace({ tenant, cliente, encuestadorId, cuesti
                 <label className="field-label">Mensaje para el encuestado</label>
                 <textarea readOnly value={mensaje} rows={4} style={{ fontSize: 13 }} onFocus={(e) => e.target.select()} />
                 {tenant.envios ? (
-                  <EnvioOficial envios={tenant.envios} cliente={cliente} encuestadorId={encuestadorId} tipo="encuesta" />
+                  que === "encuesta_carta" && conCarta ? (
+                    <EnvioOficial envios={tenant.envios} cliente={cliente} encuestadorId={encuestadorId} tipo="encuesta_carta" soloCorreo />
+                  ) : (
+                    <EnvioOficial envios={tenant.envios} cliente={cliente} encuestadorId={encuestadorId} tipo="encuesta" />
+                  )
                 ) : (
                   <div className="compartir-botones">
                     <a className="btn" href={`https://wa.me/${wa}?text=${encodeURIComponent(mensaje)}`} target="_blank" rel="noreferrer">
@@ -169,6 +219,8 @@ export default function CompartirEnlace({ tenant, cliente, encuestadorId, cuesti
                   Desactivar enlace
                 </button>
               </>
+            )}
+            </>
             )}
             {error && (
               <div className="validation-box" style={{ marginTop: 12 }}>

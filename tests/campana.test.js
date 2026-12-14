@@ -192,3 +192,78 @@ test("reporte diario: bloque de la campaña solo con acciones de personas", asyn
     { enlaces: 718, empezaron: 2, en_curso: 2, completas: 0, citas_confirmadas: 1, ayer: { empezaron: 1, completas: 0, citas_confirmadas: 1 }, inicio: undefined }
   );
 });
+
+test("carta del decanato: solo por correo, con el PDF adjunto, y encuesta + carta en un solo correo", async () => {
+  const fs = require("fs");
+  const path = require("path");
+  process.env.ENVIOS_CORREO_URL = "https://n8n.prueba/webhook/correo";
+  process.env.ENVIOS_WHATSAPP_URL = "https://n8n.prueba/webhook/whatsapp";
+  const { enviarEnlace } = require("../lib/envios");
+  const t = tenant("puce");
+  // El PDF existe donde lo busca /carta (tenants/ va en la imagen Docker).
+  const pdf = fs.readFileSync(path.join(__dirname, "..", "tenants", t.cartaPresentacion.archivo));
+  assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+
+  const tokenEncuesta = "tokenEncuestaCarta_abcdefghijklmnop";
+  let conEnlace = false;
+  const insertados = [];
+  const pool = {
+    query: async (sql, params = []) => {
+      if (/from clientes_cache where id_twenty/.test(sql)) return { rows: [{ id_twenty: "t1", nombre: "ACERO S.A.", telefono1: null, datos: {} }] };
+      if (/from enlaces l left join encuestadores/.test(sql)) return { rows: conEnlace ? [{ token_cifrado: cifrar(tokenEncuesta) }] : [] };
+      if (/count\(\*\)::int n from envios/.test(sql)) return { rows: [{ n: 0 }] };
+      if (/select nombre from encuestadores/.test(sql)) return { rows: [{ nombre: "Ambar" }] };
+      if (/insert into envios/.test(sql)) {
+        insertados.push(params);
+        return { rows: [{ id: `env${insertados.length}` }] };
+      }
+      if (/update envios set estado/.test(sql)) return { rows: [] };
+      throw new Error(`consulta inesperada: ${sql}`);
+    },
+  };
+  const enviados = [];
+  const fetchOriginal = global.fetch;
+  global.fetch = async (url, opts) => {
+    enviados.push({ url, body: JSON.parse(opts.body) });
+    return { ok: true, status: 200, text: async () => JSON.stringify({ ok: true }) };
+  };
+  try {
+    const base = { cliente_twenty_id: "t1", encuestador_id: "e1", canal: "correo", destino: "gerente@acero.com.ec" };
+    // Solo la carta: no necesita enlace de encuesta.
+    const r1 = await enviarEnlace(pool, { ...base, tipo: "carta" });
+    assert.equal(r1.status, 201);
+    const p1 = enviados[0].body;
+    assert.equal(enviados[0].url, "https://n8n.prueba/webhook/correo");
+    assert.equal(p1.enlace, "https://encuestas-puce.aiagentrevenue.online/carta");
+    assert.deepEqual(p1.carta, { url: "https://encuestas-puce.aiagentrevenue.online/carta", nombre: t.cartaPresentacion.nombre });
+    assert.match(p1.asunto, /Decanato/);
+    assert.match(p1.mensaje, /encuestas-puce\.aiagentrevenue\.online\/carta/);
+    // Por WhatsApp no (el PDF va adjunto al correo).
+    assert.equal((await enviarEnlace(pool, { ...base, canal: "whatsapp", destino: "0991234567", tipo: "carta" })).status, 400);
+    // Encuesta + carta: necesita el enlace de la encuesta.
+    assert.equal((await enviarEnlace(pool, { ...base, tipo: "encuesta_carta" })).status, 409);
+    conEnlace = true;
+    const r2 = await enviarEnlace(pool, { ...base, tipo: "encuesta_carta" });
+    assert.equal(r2.status, 201);
+    const p2 = enviados[1].body;
+    assert.equal(p2.enlace, `https://encuestas-puce.aiagentrevenue.online/e/${tokenEncuesta}`);
+    assert.equal(p2.carta.url, "https://encuestas-puce.aiagentrevenue.online/carta");
+    assert.ok(p2.mensaje.includes(p2.enlace) && p2.mensaje.includes("/carta"), "el texto trae la encuesta y la carta");
+    assert.deepEqual(insertados.map((x) => x[2]), ["carta", "encuesta_carta"], "quedan registrados como envíos (no como gestiones)");
+    // La encuesta sola sigue igual (sin carta).
+    const r3 = await enviarEnlace(pool, { ...base, tipo: "encuesta" });
+    assert.equal(r3.status, 201);
+    assert.equal(enviados[2].body.carta, null);
+  } finally {
+    global.fetch = fetchOriginal;
+  }
+});
+
+test("empresas de prueba (EMP-TEST-…) fuera de reportes y métricas", () => {
+  const { sinPrueba, construirFiltro } = require("../lib/reportes");
+  assert.equal(sinPrueba("e.codigo_cliente"), "coalesce(e.codigo_cliente, '') not ilike 'EMP-TEST-%'");
+  assert.match(construirFiltro({}).where, /not ilike 'EMP-TEST-%'/, "también en la exportación de respuestas");
+  const fuente = require("fs").readFileSync(require("path").join(__dirname, "..", "lib", "reporte-gestion.js"), "utf8");
+  // Cada consulta del reporte filtra las empresas de prueba.
+  assert.ok((fuente.match(/sinPrueba\(/g) || []).length >= 9);
+});
