@@ -38,3 +38,14 @@ test("contactos para confirmar: celulares y correos registrados, sin repetidos",
   assert.deepEqual(celularesEn("fijo 022404419"), []);
   assert.deepEqual(opcionesWhatsApp({ datos: {} }), []);
 });
+
+test("carta por WhatsApp solo con plantilla que lleva el PDF (encabezado documento)", () => {
+  const { tiposWhatsApp } = require("../lib/tenant");
+  const e = tenant("puce").enviosOficiales;
+  assert.deepEqual(e.whatsapp.plantillas.carta, { nombre: "carta_decanato_puce", parametros: ["nombre"], documento: "carta" });
+  assert.deepEqual(e.whatsapp.plantillas.encuesta_carta, { nombre: "carta_encuesta_puce", parametros: ["nombre", "enlace"], documento: "carta" });
+  assert.deepEqual(tiposWhatsApp(e), ["encuesta", "consentimiento", "carta", "encuesta_carta"]);
+  // Sin `documento` la carta no sale por WhatsApp (iría sin el PDF).
+  assert.deepEqual(tiposWhatsApp({ whatsapp: { plantillas: { encuesta: "x", carta: { nombre: "y" } } } }), ["encuesta"]);
+  assert.deepEqual(tiposWhatsApp(undefined), []);
+});

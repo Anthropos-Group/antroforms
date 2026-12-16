@@ -266,6 +266,13 @@ module.exports = {
         encuesta: { nombre: "campana_puce", parametros: ["nombre", "enlace"] },
         // Texto fijo + botón «Ir a Enlace» → https://encuestas-puce.aiagentrevenue.online/c/{{1}}.
         consentimiento: { nombre: "consentimiento_puce", parametros: [], boton: "token" },
+        // Carta del Decanato por WhatsApp: plantillas Utilidad, Spanish (ECU), con encabezado
+        // DOCUMENTO (el PDF de /carta, tal cual; Meta lo descarga de la URL pública en cada
+        // envío). Crearlas en WhatsApp Manager y esperar la aprobación ANTES de redesplegar.
+        //   carta_decanato_puce:  {{1}} nombre (solo la carta; los operadores le llaman).
+        //   carta_encuesta_puce:  {{1}} nombre, {{2}} enlace de la encuesta.
+        carta: { nombre: "carta_decanato_puce", parametros: ["nombre"], documento: "carta" },
+        encuesta_carta: { nombre: "carta_encuesta_puce", parametros: ["nombre", "enlace"], documento: "carta" },
       },
       idioma: "es_EC",
     },
@@ -292,7 +299,8 @@ module.exports = {
 
   // Carta de presentación del Decanato FEGE-PUCE (PDF escaneado, documento institucional
   // dirigido a las empresas: se publica tal cual). Se sirve en /carta solo en este sitio y
-  // se envía por correo desde el menú «Enviar» del encuestador (carta o encuesta + carta).
+  // se envía por correo (adjunta) o por WhatsApp (encabezado documento de la plantilla)
+  // desde el menú «Enviar» del encuestador (carta o encuesta + carta).
   cartaPresentacion: {
     archivo: "documentos/puce_carta_decanato_DFEGE-1200-2026.pdf",
     nombre: "Carta Decanato FEGE-PUCE - Invitacion proyecto de investigacion (DFEGE-1200-2026).pdf",

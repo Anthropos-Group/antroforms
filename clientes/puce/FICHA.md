@@ -123,8 +123,9 @@ Decanato FEGE-PUCE (DFEGE-1200-2026, PDF escaneado, documento dirigido a las emp
 `tenants/documentos/` y la app la sirve tal cual en `https://encuestas-puce.aiagentrevenue.online/carta`.
 
 - **Menú «Enviar ▾»** en la pantalla del encuestador (reemplaza «Compartir enlace»): Encuesta ·
-  Carta del decanato · Encuesta + carta. La carta va **solo por correo** (institucional, vía n8n
-  «Antroforms PUCE > Envío de enlaces por correo»), con el PDF **adjunto** y el enlace en el texto.
+  Carta del decanato · Encuesta + carta. Por correo (institucional, vía n8n «Antroforms PUCE >
+  Envío de enlaces por correo») con el PDF **adjunto** y el enlace en el texto; y por **WhatsApp**
+  (16/12) con plantillas de Meta con encabezado **DOCUMENTO** (ver abajo).
 - Enviar la carta **no** es una gestión (tabla `envios`, tipos `carta` y `encuesta_carta`,
   migración 0023), pero la empresa pasa al estado **`CARTA_ENVIADA`** («Carta del decanato
   enviada», 4.º en la lista de Twenty): queda registrado que se cumplió con enviarla. Sigue en la
@@ -134,6 +135,22 @@ Decanato FEGE-PUCE (DFEGE-1200-2026, PDF escaneado, documento dirigido a las emp
   los botones «Responder encuesta» y «Agendar cita»; la carta sola con «Ver carta del Decanato».
 - **Empresas de prueba**: código `EMP-TEST-…` (`prefijoPrueba`) no cuentan en el reporte diario,
   el Excel de gestión, la exportación de respuestas ni las métricas de la campaña.
+
+## Carta del Decanato por WhatsApp — 16/12/2026
+
+- Plantillas (Utilidad, Spanish (ECU), encabezado **Documento**, cuenta Strattos 095 879 4736):
+  `carta_decanato_puce` ({{1}} nombre; solo la carta, los operadores le llaman) y
+  `carta_encuesta_puce` ({{1}} nombre, {{2}} enlace de la encuesta). Config en
+  `tenants/puce.js` (`plantillas.carta` / `encuesta_carta`, `documento: "carta"`).
+- La app manda a n8n `encabezado_documento = { link: …/carta, filename }`; el flujo
+  «Antroforms PUCE > Envío de enlaces por WhatsApp» lo pone como `header` `document` (Meta
+  descarga el PDF de la URL pública en cada envío; el PDF no se modifica). `campana_puce` y
+  `consentimiento_puce` no cambian; la etiqueta `template_dna` de Chatwoot se pone igual.
+- Mismo registro que por correo: envío en la tabla `envios` (no es gestión) y estado
+  `CARTA_ENVIADA`. En la pantalla aparece WhatsApp para la carta solo si su plantilla tiene el PDF.
+- Mientras Meta no apruebe las plantillas no hay que redesplegar el stack con esta versión: el
+  flujo, si la plantilla no existe (error 132001), intenta texto simple (solo llega si el contacto
+  escribió en las últimas 24 h).
 
 ## Límite de 6 intentos por empresa — 14/12/2026
 
