@@ -85,8 +85,10 @@ function Canal({ titulo, canal, opciones, enviando, onEnviar, pregunta, placehol
   );
 }
 
-// soloCorreo: envíos que van solo por correo (la carta de presentación, con el PDF adjunto).
-export default function EnvioOficial({ envios, cliente, encuestadorId, tipo, soloCorreo = false }) {
+// WhatsApp solo para los tipos con plantilla (envios.whatsappTipos); p. ej. la carta del
+// Decanato sale por WhatsApp recién cuando su plantilla (con el PDF) está configurada.
+export default function EnvioOficial({ envios, cliente, encuestadorId, tipo }) {
+  const conWhatsApp = !!envios.whatsapp && (!envios.whatsappTipos || envios.whatsappTipos.includes(tipo));
   const [enviando, setEnviando] = useState(null);
   const [aviso, setAviso] = useState(null);
   const [historial, setHistorial] = useState([]);
@@ -140,7 +142,7 @@ export default function EnvioOficial({ envios, cliente, encuestadorId, tipo, sol
 
   return (
     <div className="envio-oficial">
-      {envios.whatsapp && !soloCorreo && (
+      {conWhatsApp && (
         <Canal
           titulo="WhatsApp de Strattos"
           canal="whatsapp"

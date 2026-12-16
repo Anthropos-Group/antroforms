@@ -150,11 +150,12 @@ export default function CompartirEnlace({ tenant, cliente, encuestadorId, cuesti
             {que === "carta" && conCarta ? (
               <>
                 <p style={{ fontSize: 13, color: "#475569", margin: "8px 0 14px" }}>
-                  Para <strong>{cliente?.nombre}</strong>. Se envía por correo la carta de presentación del Decanato (PDF adjunto y
-                  enlace para verla). No se registra como gestión ni cambia el estado de la empresa.{" "}
+                  Para <strong>{cliente?.nombre}</strong>. Se envía la carta de presentación del Decanato en PDF
+                  {tenant.envios?.whatsappTipos?.includes("carta") ? " (por WhatsApp o adjunta al correo)" : " (adjunta al correo, con enlace para verla)"}. No
+                  se registra como gestión; la empresa queda como «Carta del decanato enviada» y sigue en la lista de llamadas.{" "}
                   <a href="/carta" target="_blank" rel="noreferrer">Ver la carta</a>
                 </p>
-                <EnvioOficial envios={tenant.envios} cliente={cliente} encuestadorId={encuestadorId} tipo="carta" soloCorreo />
+                <EnvioOficial envios={tenant.envios} cliente={cliente} encuestadorId={encuestadorId} tipo="carta" />
               </>
             ) : (
             <>
@@ -162,7 +163,10 @@ export default function CompartirEnlace({ tenant, cliente, encuestadorId, cuesti
               Para <strong>{cliente?.nombre}</strong>. El encuestado llena la encuesta por su cuenta y puede continuarla
               después con el mismo enlace. Al enviarla, queda registrada a nombre de quien compartió el enlace.
               {que === "encuesta_carta" && conCarta && (
-                <> Va en un solo correo con la carta del Decanato adjunta (<a href="/carta" target="_blank" rel="noreferrer">ver la carta</a>).</>
+                <>
+                  {" "}
+                  Va en un solo mensaje con la carta del Decanato en PDF (<a href="/carta" target="_blank" rel="noreferrer">ver la carta</a>).
+                </>
               )}
             </p>
 
@@ -190,7 +194,7 @@ export default function CompartirEnlace({ tenant, cliente, encuestadorId, cuesti
                 <textarea readOnly value={mensaje} rows={4} style={{ fontSize: 13 }} onFocus={(e) => e.target.select()} />
                 {tenant.envios ? (
                   que === "encuesta_carta" && conCarta ? (
-                    <EnvioOficial envios={tenant.envios} cliente={cliente} encuestadorId={encuestadorId} tipo="encuesta_carta" soloCorreo />
+                    <EnvioOficial envios={tenant.envios} cliente={cliente} encuestadorId={encuestadorId} tipo="encuesta_carta" />
                   ) : (
                     <EnvioOficial envios={tenant.envios} cliente={cliente} encuestadorId={encuestadorId} tipo="encuesta" />
                   )
