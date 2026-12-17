@@ -333,3 +333,14 @@ solo cuando su canal está configurado en el stack.
 - Ambos flujos verifican `Authorization: Bearer <ENVIOS_WEBHOOK_TOKEN>`.
 - Stack `antroforms-puce`: `ENVIOS_CORREO_URL`, `ENVIOS_WHATSAPP_URL` (cuando haya plantilla) y
   `ENVIOS_WEBHOOK_TOKEN`.
+
+## Estado «Contacto derivado» y operadoras en Chatwoot — 17/12/2026
+
+- Nuevo estado **`CONTACTO_DERIVADO`** («Nos dieron otro contacto (llamar)»): la empresa pidió
+  que responda otra persona y dio su número. Es un cierre de llamada (`contacto_derivado`) y la
+  empresa sigue en la lista de llamadas. Primer caso: Pinturas Produtekn (Santiago Vasconez).
+- Tera Strattos ya no responde a contactos con la etiqueta `template_dna`. El flujo de envío
+  por WhatsApp agrega `puce` y `op-<operadora>` al contacto y guarda `operador_puce`; cuando el
+  contacto responde, la conversación se etiqueta y se asigna a esa operadora.
+- Chatwoot: Ambar Arauz, Adriana Paccha y Mishell Andrade (rol personalizado «Operador PUCE»,
+  solo conversaciones asignadas o en las que participan; bandeja WhatsApp Strattos).

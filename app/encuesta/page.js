@@ -36,6 +36,7 @@ const ETIQUETAS_CIERRE = {
   correo_enviado: "Correo enviado",
   esperando_correo: "Esperando respuesta de correo",
   whatsapp_enviado: "WhatsApp enviado",
+  contacto_derivado: "Nos dieron otro contacto (llamar a esa persona)",
   enlace_enviado: "Enlace enviado (lo llena el encuestado)",
 };
 
