@@ -266,13 +266,12 @@ module.exports = {
         encuesta: { nombre: "campana_puce", parametros: ["nombre", "enlace"] },
         // Texto fijo + botón «Ir a Enlace» → https://encuestas-puce.aiagentrevenue.online/c/{{1}}.
         consentimiento: { nombre: "consentimiento_puce", parametros: [], boton: "token" },
-        // Carta del Decanato por WhatsApp: plantillas Utilidad, Spanish (ECU), con encabezado
-        // DOCUMENTO (el PDF de /carta, tal cual; Meta lo descarga de la URL pública en cada
-        // envío). Crearlas en WhatsApp Manager y esperar la aprobación ANTES de redesplegar.
-        //   carta_decanato_puce:  {{1}} nombre (solo la carta; los operadores le llaman).
-        //   carta_encuesta_puce:  {{1}} nombre, {{2}} enlace de la encuesta.
-        carta: { nombre: "carta_decanato_puce", parametros: ["nombre"], documento: "carta" },
-        encuesta_carta: { nombre: "carta_encuesta_puce", parametros: ["nombre", "enlace"], documento: "carta" },
+        // Carta del Decanato por WhatsApp: «puce_carta_utilidad» (Utilidad, Spanish (ECU),
+        // aprobada 17/12/2026). Encabezado DOCUMENTO = el PDF de /carta, tal cual (Meta lo
+        // descarga de la URL pública en cada envío); {{1}} nombre; botón «Responder a la
+        // encuesta» → https://encuestas-puce.aiagentrevenue.online/e/{{1}} (solo el código).
+        // Solo «Encuesta + carta»: la carta sola sigue yendo por correo.
+        encuesta_carta: { nombre: "puce_carta_utilidad", parametros: ["nombre"], boton: "token", documento: "carta" },
       },
       idioma: "es_EC",
     },
