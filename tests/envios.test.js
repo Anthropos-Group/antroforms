@@ -42,9 +42,9 @@ test("contactos para confirmar: celulares y correos registrados, sin repetidos",
 test("carta por WhatsApp solo con plantilla que lleva el PDF (encabezado documento)", () => {
   const { tiposWhatsApp } = require("../lib/tenant");
   const e = tenant("puce").enviosOficiales;
-  assert.deepEqual(e.whatsapp.plantillas.carta, { nombre: "carta_decanato_puce", parametros: ["nombre"], documento: "carta" });
-  assert.deepEqual(e.whatsapp.plantillas.encuesta_carta, { nombre: "carta_encuesta_puce", parametros: ["nombre", "enlace"], documento: "carta" });
-  assert.deepEqual(tiposWhatsApp(e), ["encuesta", "consentimiento", "carta", "encuesta_carta"]);
+  assert.equal(e.whatsapp.plantillas.carta, undefined, "la carta sola va solo por correo");
+  assert.deepEqual(e.whatsapp.plantillas.encuesta_carta, { nombre: "puce_carta_utilidad", parametros: ["nombre"], boton: "token", documento: "carta" });
+  assert.deepEqual(tiposWhatsApp(e), ["encuesta", "consentimiento", "encuesta_carta"]);
   // Sin `documento` la carta no sale por WhatsApp (iría sin el PDF).
   assert.deepEqual(tiposWhatsApp({ whatsapp: { plantillas: { encuesta: "x", carta: { nombre: "y" } } } }), ["encuesta"]);
   assert.deepEqual(tiposWhatsApp(undefined), []);

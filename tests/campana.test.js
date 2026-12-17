@@ -245,43 +245,41 @@ test("carta del decanato: por correo (PDF adjunto) o por WhatsApp (plantilla con
     assert.deepEqual(p1.carta, { url: "https://encuestas-puce.aiagentrevenue.online/carta", nombre: t.cartaPresentacion.nombre });
     assert.match(p1.asunto, /Decanato/);
     assert.match(p1.mensaje, /encuestas-puce\.aiagentrevenue\.online\/carta/);
-    // Por WhatsApp: plantilla con encabezado DOCUMENTO; Meta descarga el PDF de /carta.
+    // La carta sola no tiene plantilla de WhatsApp: solo por correo.
     const w1 = await enviarEnlace(pool, { ...base, canal: "whatsapp", destino: "0991234567", tipo: "carta" });
-    assert.equal(w1.status, 201);
-    const pw1 = enviados[1].body;
-    assert.equal(enviados[1].url, "https://n8n.prueba/webhook/whatsapp");
-    assert.equal(pw1.telefono, "593991234567");
-    assert.equal(pw1.plantilla, "carta_decanato_puce");
-    assert.equal(pw1.idioma, "es_EC");
-    assert.deepEqual(pw1.parametros, ["señor(a)"]);
-    assert.deepEqual(pw1.encabezado_documento, { link: "https://encuestas-puce.aiagentrevenue.online/carta", filename: t.cartaPresentacion.nombre });
-    assert.equal(pw1.boton_url, null);
+    assert.equal(w1.status, 400);
+    assert.match(w1.body.error, /por correo/);
     // Encuesta + carta: necesita el enlace de la encuesta.
     assert.equal((await enviarEnlace(pool, { ...base, tipo: "encuesta_carta" })).status, 409);
     conEnlace = true;
     const r2 = await enviarEnlace(pool, { ...base, tipo: "encuesta_carta" });
     assert.equal(r2.status, 201);
-    const p2 = enviados[2].body;
+    const p2 = enviados[1].body;
     assert.equal(p2.encabezado_documento, null, "por correo el PDF va adjunto (carta), no como encabezado");
     assert.equal(p2.enlace, `https://encuestas-puce.aiagentrevenue.online/e/${tokenEncuesta}`);
     assert.equal(p2.carta.url, "https://encuestas-puce.aiagentrevenue.online/carta");
     assert.ok(p2.mensaje.includes(p2.enlace) && p2.mensaje.includes("/carta"), "el texto trae la encuesta y la carta");
     const w2 = await enviarEnlace(pool, { ...base, canal: "whatsapp", destino: "0991234567", tipo: "encuesta_carta" });
     assert.equal(w2.status, 201);
-    const pw2 = enviados[3].body;
-    assert.equal(pw2.plantilla, "carta_encuesta_puce");
-    assert.deepEqual(pw2.parametros, ["señor(a)", `https://encuestas-puce.aiagentrevenue.online/e/${tokenEncuesta}`]);
-    assert.equal(pw2.encabezado_documento.link, "https://encuestas-puce.aiagentrevenue.online/carta");
-    assert.deepEqual(insertados.map((x) => x[2]), ["carta", "carta", "encuesta_carta", "encuesta_carta"], "quedan registrados como envíos (no como gestiones)");
+    // Por WhatsApp: «puce_carta_utilidad» con el PDF arriba y el botón con solo el código.
+    const pw2 = enviados[2].body;
+    assert.equal(enviados[2].url, "https://n8n.prueba/webhook/whatsapp");
+    assert.equal(pw2.telefono, "593991234567");
+    assert.equal(pw2.plantilla, "puce_carta_utilidad");
+    assert.equal(pw2.idioma, "es_EC");
+    assert.deepEqual(pw2.parametros, ["señor(a)"]);
+    assert.equal(pw2.boton_url, tokenEncuesta, "solo el código del enlace, no la URL completa");
+    assert.deepEqual(pw2.encabezado_documento, { link: "https://encuestas-puce.aiagentrevenue.online/carta", filename: t.cartaPresentacion.nombre });
+    assert.deepEqual(insertados.map((x) => x[2]), ["carta", "encuesta_carta", "encuesta_carta"], "quedan registrados como envíos (no como gestiones)");
     // La encuesta sola sigue igual (sin carta ni documento), también por WhatsApp.
     const r3 = await enviarEnlace(pool, { ...base, tipo: "encuesta" });
     assert.equal(r3.status, 201);
-    assert.equal(enviados[4].body.carta, null);
+    assert.equal(enviados[3].body.carta, null);
     const w3 = await enviarEnlace(pool, { ...base, canal: "whatsapp", destino: "0991234567", tipo: "encuesta" });
     assert.equal(w3.status, 201);
-    assert.equal(enviados[5].body.plantilla, "campana_puce");
-    assert.equal(enviados[5].body.encabezado_documento, null);
-    assert.equal(enviados[5].body.carta, null);
+    assert.equal(enviados[4].body.plantilla, "campana_puce");
+    assert.equal(enviados[4].body.encabezado_documento, null);
+    assert.equal(enviados[4].body.carta, null);
     // Enviar la carta deja la empresa en «Carta enviada» (sigue en la lista de llamadas).
     assert.equal(statusEmpresa, "CARTA_ENVIADA");
     assert.ok(!t.twenty.estadosExcluidos.includes("CARTA_ENVIADA"));

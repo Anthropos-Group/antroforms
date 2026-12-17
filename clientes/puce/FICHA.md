@@ -138,19 +138,17 @@ Decanato FEGE-PUCE (DFEGE-1200-2026, PDF escaneado, documento dirigido a las emp
 
 ## Carta del Decanato por WhatsApp — 16/12/2026
 
-- Plantillas (Utilidad, Spanish (ECU), encabezado **Documento**, cuenta Strattos 095 879 4736):
-  `carta_decanato_puce` ({{1}} nombre; solo la carta, los operadores le llaman) y
-  `carta_encuesta_puce` ({{1}} nombre, {{2}} enlace de la encuesta). Config en
-  `tenants/puce.js` (`plantillas.carta` / `encuesta_carta`, `documento: "carta"`).
+- Plantilla **`puce_carta_utilidad`** (Utilidad, Spanish (ECU), aprobada 17/12, cuenta Strattos
+  095 879 4736): encabezado **Documento** (la carta), {{1}} nombre y botón «Responder a la
+  encuesta» → `…/e/{{1}}` (la app manda solo el código del enlace). Se usa solo para
+  «Encuesta + carta»; la carta sola sigue por correo. Config en `tenants/puce.js`
+  (`plantillas.encuesta_carta`, `documento: "carta"`, `boton: "token"`).
 - La app manda a n8n `encabezado_documento = { link: …/carta, filename }`; el flujo
   «Antroforms PUCE > Envío de enlaces por WhatsApp» lo pone como `header` `document` (Meta
   descarga el PDF de la URL pública en cada envío; el PDF no se modifica). `campana_puce` y
   `consentimiento_puce` no cambian; la etiqueta `template_dna` de Chatwoot se pone igual.
 - Mismo registro que por correo: envío en la tabla `envios` (no es gestión) y estado
   `CARTA_ENVIADA`. En la pantalla aparece WhatsApp para la carta solo si su plantilla tiene el PDF.
-- Mientras Meta no apruebe las plantillas no hay que redesplegar el stack con esta versión: el
-  flujo, si la plantilla no existe (error 132001), intenta texto simple (solo llega si el contacto
-  escribió en las últimas 24 h).
 
 ## Límite de 6 intentos por empresa — 14/12/2026
 
