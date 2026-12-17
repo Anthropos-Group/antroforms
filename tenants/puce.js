@@ -75,6 +75,9 @@ module.exports = {
       correo_enviado: "CORREO_ENVIADO",
       esperando_correo: "ESPERANDO_CORREO",
       whatsapp_enviado: "WHATSAPP_ENVIADO",
+      // Nos dieron otro contacto (p. ej. «debe contestar el Sr. …» y su número): sigue en
+      // la lista de llamadas para llamar a esa persona (Contacto derivado en Twenty).
+      contacto_derivado: "CONTACTO_DERIVADO",
       cita: "CITA",
       parcial: "PARCIAL",
       no_contesta: "NO_CONTESTA",
@@ -150,6 +153,7 @@ module.exports = {
         ["CORREO_ENVIADO", "Correo enviado", "turquoise"],
         ["ESPERANDO_CORREO", "Esperando respuesta de correo", "turquoise"],
         ["WHATSAPP_ENVIADO", "WhatsApp enviado", "green"],
+        ["CONTACTO_DERIVADO", "Nos dieron otro contacto (llamar)", "orange"],
         ["ENLACE_ENVIADO", "Enlace enviado (lo llena el encuestado)", "purple"],
         ["RESPONDIENDO_ENLACE", "Respondiendo por enlace (no llamar)", "purple"],
         ["SOLICITA_CITA", "Solicitó cita desde el correo (llamar)", "orange"],

@@ -110,7 +110,7 @@ test("las abiertas se pueden dejar en blanco y no se guardan vacías", () => {
 test("gestión por canal: primera llamada, correo y WhatsApp enviados, esperando correo y cita", () => {
   const { tenant } = require("../lib/tenant");
   const cierres = tenant("puce").twenty.estadosCierre;
-  for (const c of ["primera_llamada", "correo_enviado", "esperando_correo", "whatsapp_enviado", "cita", "parcial", "no_contesta", "no_contacto", "numero_incorrecto"]) {
+  for (const c of ["primera_llamada", "correo_enviado", "esperando_correo", "whatsapp_enviado", "contacto_derivado", "cita", "parcial", "no_contesta", "no_contacto", "numero_incorrecto"]) {
     assert.ok(cierres[c], c);
     const envio = prepararEnvio(preguntas, { CANAL: "CORREO" }, {}, { cierre: c });
     assert.equal(envio.valido, true, c);
