@@ -27,6 +27,9 @@ module.exports = {
     estados: { completada: "EFECTIVA", rechazo: "NO_LLAMAR" },
     // EDIMCA gestiona las llamadas sin terminar directamente en Twenty.
     estadosCierre: null,
+    // Si la base trae el PDV como fecha (Excel convierte "25 DE JULIO" en 25/07/2026),
+    // se devuelve a texto: "25 DE JULIO".
+    grupoFechaATexto: true,
     // Estados con los que el cliente ya no aparece en el buscador.
     estadosExcluidos: ["NO_LLAMAR", "YA_LE_REALIZARON_LA_ENCUESTA"],
     // Campos que la limpieza nocturna normaliza en Twenty.
@@ -41,6 +44,10 @@ module.exports = {
   esquemaTwenty: [],
 
   etiquetas: { grupo: "PDV", grupoPlural: "PDV", idExterno: "ID EDIMCA" },
+
+  // Puntos que no son sucursales de encuesta (aparecen en la base pero no se
+  // gestionan): no se listan en el monitoreo por PDV. Sus clientes no se borran.
+  gruposOcultos: ["CENTRO DE DISTRIBUCIÓN COSTA", "CONSTRUCCIÓN QUITO", "CONSTRUCCIÓN GUAYAQUIL"],
 
   // Un solo mes de gestión activo a la vez (ver lib/gestion.js).
   gestionMensual: true,
