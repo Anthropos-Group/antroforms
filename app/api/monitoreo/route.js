@@ -21,7 +21,7 @@ async function calcularMonitoreo(pool, mes) {
   const { sql: filtroMes, valores: valoresMes } = filtroEncuestasDelMes(mes);
 
   // Las consultas son independientes: van en paralelo.
-  const [meta, { rows: pdvs }, improbables, { rows: grupos }, { rows: entrevistadoresRaw }] = await Promise.all([
+  const [meta, { rows: pdvsTodos }, improbables, { rows: grupos }, { rows: entrevistadoresRaw }] = await Promise.all([
     metaMensual(pool),
     // 1. Sucursales (PDVs) con clientes en la base de ese mes de gestión, cruzadas con
     // las encuestas completadas: así se ven también las que tienen 0 avance.
@@ -78,6 +78,9 @@ async function calcularMonitoreo(pool, mes) {
       valoresMes
     ),
   ]);
+  // Puntos que no son sucursales de encuesta (tenants/*.js → gruposOcultos): no se listan.
+  const ocultos = new Set((tenant().gruposOcultos || []).map((n) => n.trim().toUpperCase()));
+  const pdvs = pdvsTodos.filter((p) => !ocultos.has(p.pdv.trim().toUpperCase()));
   pdvs.forEach((p) => {
     p.meta_improbable = improbables.has(p.pdv);
   });
